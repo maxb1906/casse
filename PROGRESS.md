@@ -1,0 +1,203 @@
+# PROGRESS.md — mémoire du projet Casse
+
+> À relire au début de chaque session. Fait foi avec `docs/Structure projet - Suite Impression.md` (le « cadrage »).
+> Légende : `[ ]` à faire · `[x]` fait et testé · `[~]` fait, validation Windows manuelle requise (voir `TESTS_WINDOWS.md`).
+
+## État courant
+
+- **Phase en cours :** 0 — socle
+- **Dernière mise à jour :** 2026-11-30
+
+---
+
+## Décisions d'architecture
+
+| # | Décision | Raison |
+|---|---|---|
+| D1 | Un seul module Go `suites` à la racine du dépôt : `shared/`, `casse/`, `third_party/`, `tools/` | monorepo commun Géomètre/Établi/Casse (cadrage §0.6, §4) ; un seul `go.mod` simplifie la CI |
+| D2 | **Feuillet n'utilise ni Wails, ni pdfcpu, ni `crypto/x509`** | constaté le 2026-11-30 : `wails/v2` importe `net/http` (serveur d'assets), `pdfcpu/pkg/pdfcpu/model` importe `crypto/x509` qui importe `net`, `pdfcpu/sign` importe `net/http`. Incompatible avec le test « zéro réseau » obligatoire. |
+| D3 | Feuillet : moteur PDF maison (`casse/feuillet/internal/pdf`), analyseur X.509/CMS maison (`casse/feuillet/internal/pki`, sur `encoding/asn1` + `crypto/rsa|ecdsa`), GUI sur un **fork allégé de `go-webview2/pkg/edge`** (MIT) dans `third_party/webview2` sans le fichier qui importe `net/http` | seule façon de tenir la promesse D2 avec une GUI WebView2 |
+| D4 | Presse, Trame, Mire, Console : **Wails v2**, construits par `go build -tags desktop,production` (pas de `wails build`, pas de npm) | builds reproductibles, compilation croisée depuis Linux ARM64 vérifiée (amd64 + arm64, `CGO_ENABLED=0`) |
+| D5 | Frontends en HTML/CSS/JS sans étape de build, kit commun embarqué (`shared/uikit/assets`) ; pont unique `Call(méthode, json)` identique sous Wails et sous l'hôte Feuillet | même code front pour les 5 exe |
+| D6 | Exe en sous-système GUI ; en mode CLI, `AttachConsole(ATTACH_PARENT_PROCESS)` pour écrire dans la console appelante | un seul exe par outil |
+| D7 | Bancs de test **en Go natif** dans `shared/testbench` : agent SNMP lisant le format `.snmprec` de snmpsim, serveur IPP, écouteur 9100, serveur LPD, port série virtuel ; intégration optionnelle avec les vrais snmpsim/ippeveprinter via tag `integration` | `make test` reproductible sans dépendances système |
+| D8 | SNMP via `gosnmp` (BSD-2) ; mDNS via `golang.org/x/net/dns/dnsmessage` (BSD-3) ; IPP, PJL, LPD, WS-Discovery maison | licences autorisées, moins de code |
+| D9 | `usb.ids` embarqué sous la branche **BSD-3-Clause** de sa double licence | GPL interdite dans le binaire |
+| D10 | Interface : nom de dossier `shared/uikit` (le cadrage dit `ui-kit` ; le tiret est évité pour que nom de dossier = nom de paquet Go) | convention Go |
+
+---
+
+## Phase 0 — Monorepo, `shared/`, compilation croisée, CI
+
+**Critère de fin :** un exe Wails « hello » se construit pour Windows depuis la devbox.
+
+- [ ] 0.1 Module Go, arborescence, `.gitignore`, `Makefile` (`deps test lint vet windows release`), `.golangci.yml`
+  - fichiers : `go.mod`, `Makefile`, `.golangci.yml`, `.gitignore`
+  - test : `make test lint` passent sur un dépôt vide de code
+- [ ] 0.2 `shared/buildinfo` : version, commit, date injectées par `-ldflags -X`, empreinte SHA-256 de l'exe courant (« À propos »)
+  - fichiers : `shared/buildinfo/buildinfo.go`
+  - test : `buildinfo_test.go` (valeurs par défaut, calcul d'empreinte d'un fichier)
+- [ ] 0.3 `shared/report` : schéma JSON versionné (`schema_version`), constats (sévérité, code, message i18n, preuve), journal d'actions, rendu HTML autonome, résumé ticket 5–10 lignes, codes de sortie normalisés (0 OK, 1 avertissements, 2 problèmes, 3 erreur d'exécution, 4 usage, 5 droits insuffisants)
+  - fichiers : `shared/report/{report,html,ticket,exitcode}.go`, `shared/report/schema/report-v1.schema.json`
+  - test : `report_test.go` (aller-retour JSON, validation contre le schéma, HTML échappé, ticket ≤ 10 lignes, code de sortie dérivé des constats)
+- [ ] 0.4 `shared/safety` : `Plan` d'actions → `Simulate` → récapitulatif → `Confirm` (callback GUI/CLI, `--yes` explicite) → exécution → journal horodaté JSONL ; sauvegarde préalable obligatoire déclarable
+  - fichiers : `shared/safety/safety.go`, `journal.go`
+  - test : `safety_test.go` (refus = rien exécuté, simulation sans effet, journal horodaté, échec partiel journalisé)
+- [ ] 0.5 `shared/i18n` : catalogues FR/NL/EN embarqués (JSON), détection de langue (Windows : `GetUserDefaultUILanguage` ; sinon `LANG`), repli EN, interpolation
+  - fichiers : `shared/i18n/i18n.go`, `shared/i18n/locales/{fr,nl,en}.json`
+  - test : `i18n_test.go` + **test de complétude** : toute clé présente dans les 3 langues (y compris catalogues des outils)
+- [ ] 0.6 `shared/uikit` : thème CSS, composants JS (tableaux triables, onglets, badges de sévérité, dialogue de confirmation safety, export JSON/HTML/ticket, sélecteur de langue, « À propos » avec SHA-256), pont `api.call`
+  - fichiers : `shared/uikit/assets/{casse.css,casse.js}`, `shared/uikit/uikit.go` (FS combiné)
+  - test : `uikit_test.go` (assets présents, FS fusionné) + test JS `node --test shared/uikit/assets/casse.test.mjs`
+- [ ] 0.7 `shared/winapi` : enveloppes `x/sys/windows` (registre, SetupAPI, CfgMgr32, DisplayConfig, winspool, services, élévation) derrière interfaces ; implémentations factices `_other.go` pour Linux
+  - fichiers : `shared/winapi/*_windows.go`, `*_other.go`, `winapi.go`
+  - test : compilation `GOOS=windows` + tests des parties pures (décodage de structures, `multi-sz`)
+- [ ] 0.8 `shared/eventlog` : requêtes `wevtapi` (EvtQuery/EvtRender XML) derrière interface ; analyseur XML d'événements pur Go
+  - fichiers : `shared/eventlog/{eventlog.go,xml.go,wevt_windows.go,wevt_other.go}`
+  - test : `xml_test.go` sur des XML d'événements réels (PrintService 307/372, Display 4101, Kernel-PnP)
+- [ ] 0.9 `shared/discovery` : énumération de plages (CIDR, limites), sonde TCP à débit limité, ARP (`GetIpNetTable2`), mDNS/DNS-SD, WS-Discovery, client SNMP v1/v2c/v3 (gosnmp), base OUI
+  - fichiers : `shared/discovery/{targets,tcpprobe,mdns,wsd,snmp,oui,arp_windows,arp_other}.go`
+  - test : `targets_test.go`, `mdns_test.go` (paquets encodés/décodés), `wsd_test.go` (ProbeMatches réels), `snmp_test.go` contre l'agent du banc
+- [ ] 0.10 `shared/testbench` : agent SNMP (`.snmprec`), serveur IPP, écouteur 9100, serveur LPD
+  - fichiers : `shared/testbench/{snmpagent,ipp,raw9100,lpd}.go`, `testdata/*.snmprec`
+  - test : `testbench_test.go`
+- [ ] 0.11 `shared/app` : squelette commun d'un outil (dispatch CLI/GUI, drapeaux communs `--json --html --ticket --lang --yes`, AttachConsole, sortie des rapports, runner Wails)
+  - fichiers : `shared/app/{app.go,cli.go,console_windows.go,console_other.go,wails.go}`
+  - test : `cli_test.go` (analyse des drapeaux, écriture des rapports, code de sortie)
+- [ ] 0.12 Exe « hello » Wails construit pour windows/amd64 et arm64 par `make windows`
+  - fichiers : `casse/console/main.go` (squelette)
+  - test : `make windows` produit des PE32+ GUI (vérifié par `tools/pecheck`)
+- [ ] 0.13 CI GitHub Actions : Linux (test, lint, vet, build windows, contrôle zéro réseau) + job `windows-latest` (tests compilés pour Windows)
+  - fichiers : `.github/workflows/ci.yml`
+  - test : syntaxe validée (`actionlint` si disponible) ; jobs exécutables localement via `make ci`
+- [ ] 0.14 `THIRD_PARTY_LICENSES.md` initial + `tools/licensecheck` (refuse GPL/AGPL dans `go list -deps`)
+  - test : `make licenses` en CI
+
+## Phase 1 — Presse
+
+**Critère de fin :** tests sur snmpsim (enregistrements `.snmprec`) + ippeveprinter (serveur IPP) + écouteur 9100.
+
+- [ ] 1.1 Modèle de données imprimante + MIB : Printer-MIB (RFC 3805 : supplies, life count, alertes, bacs, couvercles), Host-Resources-MIB (`hrPrinterStatus`, bitmask `hrPrinterDetectedErrorState`), valeurs spéciales `-1/-2/-3` affichées honnêtement
+  - fichiers : `casse/presse/internal/mib/{printermib,hostres,special}.go`
+  - test : `mib_test.go` sur 4 enregistrements `.snmprec` (HP, Kyocera, Brother, Ricoh)
+- [ ] 1.2 MIB privées constructeurs (HP, Ricoh, Kyocera, Brother, Canon, Xerox, Lexmark, Konica Minolta, Sharp, Epson) : compteurs couleur/mono/copie/scan, consommable non d'origine, codes service
+  - fichiers : `casse/presse/internal/mib/vendors.go`
+  - test : `vendors_test.go` (un cas par constructeur)
+- [ ] 1.3 Client IPP (Get-Printer-Attributes, Get-Jobs, Print-Job) + IPPS
+  - fichiers : `casse/presse/internal/ipp/{encoding,client}.go`
+  - test : `ipp_test.go` (encodage RFC 8010, client contre serveur du banc)
+- [ ] 1.4 PJL sur 9100 (`INFO ID/STATUS/PAGECOUNT/CONFIG`, `USTATUS`) + LPD (RFC 1179)
+  - fichiers : `casse/presse/internal/pjl/pjl.go`, `internal/lpd/lpd.go`
+  - test : `pjl_test.go`, `lpd_test.go` contre le banc
+- [ ] 1.5 Croisement SNMP/IPP/PJL → constats (incohérences signalées)
+  - fichiers : `casse/presse/internal/diag/{probe,findings}.go`
+  - test : `findings_test.go`
+- [ ] 1.6 Pages de diagnostic brutes PCL5, PCL XL, PostScript, texte (poste, IP source, horodatage, langage, motif) + envoi 9100/IPP/LPD avec aperçu + confirmation (safety)
+  - fichiers : `casse/presse/internal/testpage/{pcl5,pclxl,ps,text}.go`
+  - test : `testpage_test.go` (flux validés par l'écouteur 9100 : en-têtes UEL/PJL, opérateurs PCL XL bien formés, PS DSC)
+- [ ] 1.7 Découverte : files locales → port → IP (winspool), balayage sous-réseau (SNMP, mDNS `_ipp/_ipps/_pdl-datastream/_printer`, WSD, ports 9100/631/515), identification modèle/série, mode discret
+  - fichiers : `casse/presse/internal/discover/discover.go`, `internal/spooler/queues_windows.go`
+  - test : `discover_test.go` (banc multi-agents sur 127.0.0.x)
+- [~] 1.8 Spouleur : état `spoolsv`, travaux bloqués, fichiers orphelins `spool\PRINTERS`, processeurs/moniteurs tiers, isolation des pilotes, pilotes doublons/obsolètes, files doublons, ports WSD/orphelins, journaux PrintService, audit Point-and-Print
+  - fichiers : `casse/presse/internal/spooler/{diag.go,analyze.go,*_windows.go}`
+  - test : `analyze_test.go` (instantané factice → constats) ; manuel Windows
+- [~] 1.9 Réparations avec safety : purge (sauvegarde des .SPL/.SHD), redémarrage, suppression file/port orphelin (export préalable), redémarrage isolation, activation du journal PrintService
+  - fichiers : `casse/presse/internal/spooler/repair_windows.go`
+  - test : `repair_test.go` (plans simulés) ; manuel Windows
+- [~] 1.10 Mode serveur d'impression (toutes les files/pilotes/ports, files dont l'IP ne répond plus)
+- [ ] 1.11 Scan vers dossier (SMB joignable, dialecte minimal SMBv1/2/3 par négociation, permissions) et courriel (SMTP, STARTTLS/TLS)
+  - fichiers : `casse/presse/internal/scan/{smb,smtp}.go`
+  - test : `smb_test.go` (négociation contre faux serveur), `smtp_test.go`
+- [ ] 1.12 Sécurité en lecture : communautés par défaut, SNMPv1 actif, web HTTP, firmware ancien
+  - test : `security_test.go`
+- [ ] 1.13 Vue parc : export CSV des compteurs/niveaux
+  - test : `fleet_test.go`
+- [ ] 1.14 CLI (`presse scan|probe|testpage|spooler|fleet|scan-to`), GUI Wails, i18n FR/NL/EN, rapport
+  - test : `cli_test.go` (bout en bout sur le banc)
+
+## Phase 2 — Trame
+
+**Critère de fin :** tests sur com0com (port série virtuel) + arbre USB simulé.
+
+- [ ] 2.1 Base `usb.ids` embarquée compressée + classes USB ; recherche VID/PID
+  - test : `usbids_test.go`
+- [~] 2.2 Arbre USB : CfgMgr32 + IOCTL `GET_NODE_CONNECTION_INFORMATION_EX/_V2`, `GET_HUB_INFORMATION_EX`, descripteurs
+  - fichiers : `casse/trame/internal/usb/{tree.go,enum_windows.go,descriptors.go}`
+  - test : `descriptors_test.go`, `tree_test.go` (arbre simulé)
+- [ ] 2.3 Codes problème du Gestionnaire de périphériques (liste complète CM_PROB_*) avec explication FR/NL/EN
+- [ ] 2.4 Diagnostics : bande passante (vitesse négociée vs supportée), alimentation (`bMaxPower` vs budget), puces série connues (FTDI, PL2303 clones, CH340, CP210x), docks (Thunderbolt/DisplayLink), UCSI « au mieux », suspension sélective
+  - test : `diag_test.go`
+- [~] 2.5 Périphériques fantômes + ComDB (décodage bitmap, nettoyage safety)
+  - test : `comdb_test.go`
+- [~] 2.6 Moniteur temps réel branchements (notifications PnP) + journal horodaté
+- [ ] 2.7 Console série : paramètres, ASCII/HEX horodaté, enregistrement, lignes de contrôle, boucle, détection de débit, profils (SICS…)
+  - fichiers : `casse/trame/internal/serial/{port.go,port_windows.go,port_unix.go,autobaud.go,profiles.go}`
+  - test : `serial_test.go` sur paire pty Linux (équivalent com0com) ; manuel com0com
+- [~] 2.8 Processus tenant un port COM (handles système, admin)
+- [ ] 2.9 Testeur de douchette clavier : détection QWERTY/AZERTY BE/FR, codes de configuration
+  - test : `scanner_test.go`
+- [ ] 2.10 CLI, GUI, i18n, rapport
+
+## Phase 3 — Mire
+
+**Critère de fin :** tests sur corpus EDID.
+
+- [ ] 3.1 Décodeur EDID 1.3/1.4 complet (fabricant PNP, série, date, timings établis/standard/détaillés, descripteurs, gamut, profondeur)
+- [ ] 3.2 Extensions CTA-861 (SVD, audio, HDMI VSDB, HDR static metadata, colorimétrie) et DisplayID 1.3/2.0
+- [ ] 3.3 Détection EDID corrompu/générique (somme de contrôle, en-tête, ID factices)
+  - test : `edid_test.go` sur `testdata/edid/*` (corpus)
+- [~] 3.4 Lecture EDID registre + WMI ; `QueryDisplayConfig` (résolution, fréquence, connecteur, HDR, profondeur) ; DPI par écran
+- [ ] 3.5 Constats : non natif, fréquence < max, DPI mixtes, pilote générique, DisplayLink
+  - test : `findings_test.go`
+- [~] 3.6 TDR : Display 4101, LiveKernelEvent 141/117, `LiveKernelReports`, corrélation pilote
+- [~] 3.7 HDCP via Output Protection Manager (`OPMGetVideoOutputsFromHMONITOR`)
+- [ ] 3.8 Mires plein écran (pixels, uniformité, dégradés, netteté, géométrie, frame skipping)
+- [ ] 3.9 CLI, GUI, i18n, rapport
+
+## Phase 4 — Feuillet
+
+**Critère de fin :** tests sur corpus PDF, contrôle « zéro réseau » en CI.
+
+- [ ] 4.1 Moteur PDF : lexer, objets, xref table + xref stream + object streams, réparation xref, écriture complète
+- [ ] 4.2 Fusion, découpe, extraction, réordonnancement, rotation
+- [ ] 4.3 Images → PDF (JPEG direct, PNG/GIF/BMP/TIFF → Flate)
+- [ ] 4.4 Chiffrement/déchiffrement RC4-40/128, AES-128, AES-256 (R6)
+- [ ] 4.5 Filigrane texte
+- [ ] 4.6 Extraction de texte (encodages standard, ToUnicode) + recherche dans un lot
+- [ ] 4.7 Métadonnées : lecture/nettoyage Info/XMP ; EXIF/GPS JPEG/PNG ; Office `docProps`, commentaires, révisions, feuilles masquées ; rapport « avant envoi » dossier
+- [ ] 4.8 Images : compression, redimensionnement, conversion ; sous-échantillonnage des images d'un PDF
+- [ ] 4.9 Signatures : CMS/PAdES, ByteRange, chaîne (racines eID embarquées), horodatage RFC 3161 ; « révocation non vérifiée » ; liste de confiance eIDAS embarquée + statut qualifié
+- [ ] 4.10 Caviardage réel (suppression des glyphes, images recouvertes, métadonnées)
+- [ ] 4.11 PDF/A-2b (OutputIntent sRGB, XMP, vérifications)
+- [ ] 4.12 OCR via Tesseract module facultatif (exe externe), Feuillet restant sans réseau
+- [ ] 4.13 Hôte GUI WebView2 sans réseau, CLI `feuillet merge a.pdf b.pdf -o c.pdf`, lot, glisser-déposer
+- [ ] 4.14 Test CI « zéro réseau » (`go list -deps` sans `net`, `net/http`) + test « jamais d'écrasement »
+
+## Phase 5 — Console Casse
+
+**Critère de fin :** dossier d'intervention généré sur une VM Windows.
+
+- [ ] 5.1 Lanceur des 4 outils (exe voisins), section Bureautique pour Feuillet
+- [ ] 5.2 Bilan en un clic : Presse + Trame + Mire en bibliothèque → dossier HTML + JSON unique
+- [ ] 5.3 Résumé ticket 5–10 lignes
+- [~] 5.4 Validation sur VM Windows
+
+## Phase 6 — Durcissement et release
+
+**Critère de fin :** release v1.0.0.
+
+- [ ] 6.1 i18n complète (test de complétude)
+- [ ] 6.2 `DEPLOIEMENT.md` (SmartScreen, Unblock-File, AppLocker/WDAC par hachage, antivirus, matrice des droits)
+- [ ] 6.3 `make release` : builds reproductibles, `SHA256SUMS`, pas d'UPX, étape de signature optionnelle désactivée
+- [ ] 6.4 `THIRD_PARTY_LICENSES.md` final, `TESTS_WINDOWS.md` complet
+- [ ] 6.5 Tag v1.0.0
+
+---
+
+## Limites connues
+
+_(à compléter au fil des phases)_
+
+## Journal des sessions
+
+- 2026-11-30 : lecture du cadrage, constats D2, plan initial.
