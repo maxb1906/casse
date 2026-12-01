@@ -13,15 +13,15 @@ import (
 
 // Adapter est une carte graphique (classe Display).
 type Adapter struct {
-	Name       string `json:"name"`
-	InstanceID string `json:"instance_id"`
-	Service    string `json:"service"`
-	Provider   string `json:"provider,omitempty"`
-	DriverVer  string `json:"driver_version,omitempty"`
-	DriverDate string `json:"driver_date,omitempty"`
-	Problem    uint32 `json:"problem,omitempty"`
-	Basic      bool   `json:"basic"`       // Microsoft Basic Display Adapter / Render
-	DisplayLink bool  `json:"displaylink"` // pilote DisplayLink
+	Name        string `json:"name"`
+	InstanceID  string `json:"instance_id"`
+	Service     string `json:"service"`
+	Provider    string `json:"provider,omitempty"`
+	DriverVer   string `json:"driver_version,omitempty"`
+	DriverDate  string `json:"driver_date,omitempty"`
+	Problem     uint32 `json:"problem,omitempty"`
+	Basic       bool   `json:"basic"`       // Microsoft Basic Display Adapter / Render
+	DisplayLink bool   `json:"displaylink"` // pilote DisplayLink
 }
 
 // Monitor est un écran actif (un chemin source → cible).
@@ -33,8 +33,10 @@ type Monitor struct {
 	Adapter       string     `json:"adapter,omitempty"`
 	Connector     string     `json:"connector"` // hdmi, dp, dp-embedded, dvi, vga, internal, displaylink, miracast, other
 	Primary       bool       `json:"primary"`
-	PosX, PosY    int        `json:"pos_x"`
-	Width, Height int        `json:"width"` // mode source (bureau)
+	PosX          int        `json:"pos_x"`
+	PosY          int        `json:"pos_y"`
+	Width         int        `json:"width"` // mode source (bureau)
+	Height        int        `json:"height"`
 	TargetW       int        `json:"target_w,omitempty"`
 	TargetH       int        `json:"target_h,omitempty"`
 	Refresh       float64    `json:"refresh_hz"`

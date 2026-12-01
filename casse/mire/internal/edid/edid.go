@@ -63,8 +63,8 @@ type RangeLimits struct {
 
 // SAD est un descripteur audio court CTA.
 type SAD struct {
-	Format   string `json:"format"`
-	Channels int    `json:"channels"`
+	Format   string    `json:"format"`
+	Channels int       `json:"channels"`
 	RatesKHz []float64 `json:"rates_khz"`
 }
 
@@ -133,40 +133,40 @@ type Block struct {
 
 // EDID est un EDID décodé.
 type EDID struct {
-	Raw             []byte        `json:"-"`
-	Hex             string        `json:"hex"`
-	Version         string        `json:"version"`
-	Manufacturer    string        `json:"manufacturer"`
-	ProductCode     uint16        `json:"product_code"`
-	SerialNumber    uint32        `json:"serial_number,omitempty"`
-	SerialText      string        `json:"serial_text,omitempty"`
-	Name            string        `json:"name,omitempty"`
-	Text            []string      `json:"text,omitempty"`
-	Week            int           `json:"week,omitempty"`
-	Year            int           `json:"year"`
-	ModelYear       bool          `json:"model_year,omitempty"`
-	Digital         bool          `json:"digital"`
-	BitsPerColor    int           `json:"bits_per_color,omitempty"`
-	Interface       string        `json:"interface,omitempty"`
-	WidthCM         int           `json:"width_cm"`
-	HeightCM        int           `json:"height_cm"`
-	Gamma           float64       `json:"gamma,omitempty"`
-	DPMS            []string      `json:"dpms,omitempty"`
-	ColorFormats    []string      `json:"color_formats,omitempty"`
-	SRGBDefault     bool          `json:"srgb_default"`
-	PreferredNative bool          `json:"preferred_native"`
-	Continuous      bool          `json:"continuous_frequency"`
-	Red             Chroma        `json:"red"`
-	Green           Chroma        `json:"green"`
-	Blue            Chroma        `json:"blue"`
-	White           Chroma        `json:"white"`
-	Timings         []Timing      `json:"timings"`
-	Range           *RangeLimits  `json:"range,omitempty"`
-	Extensions      int           `json:"extensions"`
-	Blocks          []Block       `json:"blocks"`
-	CTA             *CTA          `json:"cta,omitempty"`
-	DisplayID       []DisplayID   `json:"displayid,omitempty"`
-	Problems        []string      `json:"problems,omitempty"`
+	Raw             []byte       `json:"-"`
+	Hex             string       `json:"hex"`
+	Version         string       `json:"version"`
+	Manufacturer    string       `json:"manufacturer"`
+	ProductCode     uint16       `json:"product_code"`
+	SerialNumber    uint32       `json:"serial_number,omitempty"`
+	SerialText      string       `json:"serial_text,omitempty"`
+	Name            string       `json:"name,omitempty"`
+	Text            []string     `json:"text,omitempty"`
+	Week            int          `json:"week,omitempty"`
+	Year            int          `json:"year"`
+	ModelYear       bool         `json:"model_year,omitempty"`
+	Digital         bool         `json:"digital"`
+	BitsPerColor    int          `json:"bits_per_color,omitempty"`
+	Interface       string       `json:"interface,omitempty"`
+	WidthCM         int          `json:"width_cm"`
+	HeightCM        int          `json:"height_cm"`
+	Gamma           float64      `json:"gamma,omitempty"`
+	DPMS            []string     `json:"dpms,omitempty"`
+	ColorFormats    []string     `json:"color_formats,omitempty"`
+	SRGBDefault     bool         `json:"srgb_default"`
+	PreferredNative bool         `json:"preferred_native"`
+	Continuous      bool         `json:"continuous_frequency"`
+	Red             Chroma       `json:"red"`
+	Green           Chroma       `json:"green"`
+	Blue            Chroma       `json:"blue"`
+	White           Chroma       `json:"white"`
+	Timings         []Timing     `json:"timings"`
+	Range           *RangeLimits `json:"range,omitempty"`
+	Extensions      int          `json:"extensions"`
+	Blocks          []Block      `json:"blocks"`
+	CTA             *CTA         `json:"cta,omitempty"`
+	DisplayID       []DisplayID  `json:"displayid,omitempty"`
+	Problems        []string     `json:"problems,omitempty"`
 }
 
 var header = []byte{0x00, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x00}
