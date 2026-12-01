@@ -193,6 +193,7 @@
  "trame.scan.layout.detail": "En émulation clavier, la douchette envoie des positions de touches : configurée pour un autre clavier, elle produit des caractères erronés (« Q » au lieu de « A », « & » au lieu de « 1 ») et les codes produits, numéros de patient ou de lot sont faux.",
  "trame.scan.layout.fix": "Scanner le code de configuration « %s » du guide de programmation du lecteur (Zebra/Symbol : « Country Keyboard Type », Honeywell : « Keyboard Country », Datalogic : « Country Mode »), ou activer l'émulation « Alt + pavé numérique » qui fonctionne quelle que soit la disposition. Ne pas changer la disposition du poste.",
  "trame.scan.ok": "Lecture conforme : la douchette et le poste utilisent la même disposition",
+ "trame.scan.probable": "(probable : lecture partiellement altérée)",
  "trame.scanner.cli": "Scanner le code-barres de référence « %s » dans cette fenêtre (ou le taper), puis Entrée :",
  "trame.serial.closed": "Aucun port ouvert",
  "trame.serial.inuse": "Le port %s est déjà ouvert par une autre application",

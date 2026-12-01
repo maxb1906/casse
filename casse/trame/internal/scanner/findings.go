@@ -16,6 +16,9 @@ func Finding(l i18n.Localizer, d Diagnosis) report.Finding {
 	case "layout":
 		s, p := Layouts[d.Best.Scanner].Name, Layouts[d.Best.PC].Name
 		f.Code, f.Severity, f.Title = "trame.scan.layout", report.SevProblem, l.T("trame.scan.layout", s, p)
+		if d.Probable {
+			f.Title += " " + l.T("trame.scan.probable")
+		}
 		f.Detail, f.Remediation = l.T("trame.scan.layout.detail"), l.T("trame.scan.layout.fix", p)
 		ev["scanner_layout"], ev["pc_layout"] = d.Best.Scanner, d.Best.PC
 	case "capslock":

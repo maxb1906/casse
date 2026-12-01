@@ -193,6 +193,7 @@
  "trame.scan.layout.detail": "In keyboard emulation the scanner sends key positions: set for another keyboard, it produces wrong characters (\"Q\" instead of \"A\", \"&\" instead of \"1\") and product, patient or lot numbers are wrong.",
  "trame.scan.layout.fix": "Scan the \"%s\" configuration code from the scanner programming guide (Zebra/Symbol: \"Country Keyboard Type\", Honeywell: \"Keyboard Country\", Datalogic: \"Country Mode\"), or enable \"Alt + numeric keypad\" emulation, which works with any layout. Do not change the computer layout.",
  "trame.scan.ok": "Correct read: scanner and computer use the same layout",
+ "trame.scan.probable": "(probable: read partially altered)",
  "trame.scanner.cli": "Scan the reference barcode \"%s\" in this window (or type it), then Enter:",
  "trame.serial.closed": "No port open",
  "trame.serial.inuse": "Port %s is already opened by another application",

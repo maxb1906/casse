@@ -14,4 +14,5 @@ T = {
 "trame.scan.empty.fix": ("Vérifier que la douchette est en émulation clavier USB (HID) et non en port série virtuel (COM) ; tester dans le Bloc-notes.", "Controleer of de scanner in USB-toetsenbordemulatie (HID) staat en niet als virtuele seriële poort (COM); test in Kladblok.", "Check the scanner is in USB keyboard emulation (HID) rather than virtual serial port (COM); test in Notepad."),
 "trame.scan.garbled": ("Lecture incohérente avec la référence", "Lezing komt niet overeen met de referentie", "Read does not match the reference"),
 "trame.scan.garbled.fix": ("Vérifier que le bon code a été scanné ; réinitialiser la douchette aux réglages d'usine puis la reconfigurer.", "Controleer of de juiste code gescand werd; zet de scanner terug op fabrieksinstellingen en configureer opnieuw.", "Check the right code was scanned; reset the scanner to factory defaults and reconfigure it."),
+"trame.scan.probable": ("(probable : lecture partiellement altérée)", "(waarschijnlijk: lezing deels verstoord)", "(probable: read partially altered)"),
 }

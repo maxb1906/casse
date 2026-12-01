@@ -58,3 +58,34 @@ Légende : ☐ à faire · ☑ validé (noter date, version de Windows, build Ca
 | P26 | Scan vers dossier vers un poste Windows 11 | « SMBv1 refusé », dialecte 3.1.1 ; avec la fonctionnalité SMB1 activée → « SMBv1 encore accepté » ; partages listés en local | ☐ |
 | P27 | Scan vers courriel (relais interne et smtp.office365.com:587) | STARTTLS, version TLS, certificat valide/invalide correctement détectés | ☐ |
 | P28 | Sécurité : imprimante avec `public` et web HTTP | Constats communauté par défaut, SNMPv1, HTTP sans redirection | ☐ |
+
+## Trame
+
+Matériel utile : hub USB 2 non alimenté, disque USB 3 + câble USB 2, câble série FTDI, câble PL2303 (clone si possible), CH340, CP210x, bouchon DB9 TX↔RX (broches 2-3, et 7-8 / 4-6-1 pour les lignes), dock USB-C/DisplayLink, douchette USB HID configurable, balance Mettler Toledo ou équivalent ; **com0com** pour les paires de ports virtuels.
+
+| # | Vérification | Attendu | État |
+|---|---|---|---|
+| T1 | Onglet USB | Arbre contrôleur → hub racine → hubs → ports → périphériques identique à USBTreeView ; noms usb.ids, vitesses, mA, pilotes, COM | ☐ |
+| T2 | Disque USB 3 sur câble USB 2 (port USB 3) | Constat « limité à l'USB 2 alors que le port est USB 3 » | ☐ |
+| T3 | Disque USB 3 sur port USB 2 | Constat « branché sur un port USB 2 » | ☐ |
+| T4 | Périphérique 500 mA sur hub non alimenté | Constat budget 100 mA dépassé | ☐ |
+| T5 | Câble PL2303 clone (code 10) | Code 10 expliqué + constat puce PL2303 (pilote 3.3.2.105 ou remplacement) | ☐ |
+| T6 | FTDI, CH340, CP210x | Puce identifiée, port COM associé (FTDIBUS enfant pour FTDI) | ☐ |
+| T7 | Dock DisplayLink | Constat DisplayLink + version firmware (bcdDevice) | ☐ |
+| T8 | Portable sur secteur, en charge | Puissance de charge affichée « au mieux » ; limite UCSI affichée | ☐ |
+| T9 | Suspension sélective activée dans le plan | Constat correspondant | ☐ |
+| T10 | Port en échec d'énumération (périphérique défectueux / câble coupé) | Constat « échec d'énumération » sur le bon port | ☐ |
+| T11 | Ports COM : brancher/débrancher plusieurs câbles série | ComDB : réservations, fantômes listés, prochain COM correct | ☐ |
+| T12 | Nettoyage COM (admin) | Point de restauration créé, sauvegarde .json + .reg, fantôme désinstallé, ComDB réécrit ; le .reg restaure l'état | ☐ |
+| T13 | Port ouvert par PuTTY | « déjà ouvert » + processus PuTTY identifié (admin) | ☐ |
+| T14 | Console série sur paire com0com (COM10↔COM11, PuTTY en face) | Réception/émission, ASCII/HEX, horodatage, enregistrement de session | ☐ |
+| T15 | Lignes DTR/RTS avec bouchon 4-6-1 et 7-8 | Bascule DTR → DSR/DCD suivent, RTS → CTS suit | ☐ |
+| T16 | Test de boucle avec bouchon 2-3 | « réussi » ; sans bouchon « aucun octet revenu » | ☐ |
+| T17 | Détection du débit sur balance en émission continue | Débit correct, pesée affichée | ☐ |
+| T18 | Profil MT-SICS sur balance Mettler | « SI » envoyé, pesée et stabilité affichées | ☐ |
+| T19 | Profil « terminal de paiement » | Aucun envoi possible (refus explicite) | ☐ |
+| T20 | Moniteur : débrancher/rebrancher une douchette 3 fois | Événements horodatés, constat « déconnecté 3 fois » ; historique Kernel-PnP affiché | ☐ |
+| T21 | Douchette configurée QWERTY US sur poste AZERTY BE | Diagnostic « configurée en QWERTY US, poste en AZERTY Belgique » | ☐ |
+| T22 | Douchette correctement configurée, Verr. Maj. actif | Diagnostic verr. maj. | ☐ |
+| T23 | Disposition du poste | Lue correctement (0000080C, 0000040C, 00000813…) | ☐ |
+| T24 | Code-barres affiché lu par 3 modèles de douchettes (Zebra, Honeywell, Datalogic) | Lecture fiable à l'écran (Code 128) | ☐ |

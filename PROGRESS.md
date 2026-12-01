@@ -5,7 +5,7 @@
 
 ## État courant
 
-- **Phase en cours :** 1 — Presse (terminée côté code ; validations Windows listées dans TESTS_WINDOWS.md) → prochaine : 2 — Trame
+- **Phase en cours :** 3 — Mire (phases 1 Presse et 2 Trame terminées côté code ; validations Windows dans TESTS_WINDOWS.md)
 - **Dernière mise à jour :** 2026-11-30
 
 ---
@@ -119,24 +119,24 @@
 
 **Critère de fin :** tests sur com0com (port série virtuel) + arbre USB simulé.
 
-- [ ] 2.1 Base `usb.ids` embarquée compressée + classes USB ; recherche VID/PID
+- [x] 2.1 Base `usb.ids` embarquée compressée + classes USB ; recherche VID/PID
   - test : `usbids_test.go`
 - [~] 2.2 Arbre USB : CfgMgr32 + IOCTL `GET_NODE_CONNECTION_INFORMATION_EX/_V2`, `GET_HUB_INFORMATION_EX`, descripteurs
   - fichiers : `casse/trame/internal/usb/{tree.go,enum_windows.go,descriptors.go}`
   - test : `descriptors_test.go`, `tree_test.go` (arbre simulé)
-- [ ] 2.3 Codes problème du Gestionnaire de périphériques (liste complète CM_PROB_*) avec explication FR/NL/EN
-- [ ] 2.4 Diagnostics : bande passante (vitesse négociée vs supportée), alimentation (`bMaxPower` vs budget), puces série connues (FTDI, PL2303 clones, CH340, CP210x), docks (Thunderbolt/DisplayLink), UCSI « au mieux », suspension sélective
+- [x] 2.3 Codes problème du Gestionnaire de périphériques (liste complète CM_PROB_*) avec explication FR/NL/EN
+- [x] 2.4 Diagnostics : bande passante (vitesse négociée vs supportée), alimentation (`bMaxPower` vs budget), puces série connues (FTDI, PL2303 clones, CH340, CP210x), docks (Thunderbolt/DisplayLink), UCSI « au mieux », suspension sélective
   - test : `diag_test.go`
 - [~] 2.5 Périphériques fantômes + ComDB (décodage bitmap, nettoyage safety)
   - test : `comdb_test.go`
 - [~] 2.6 Moniteur temps réel branchements (notifications PnP) + journal horodaté
-- [ ] 2.7 Console série : paramètres, ASCII/HEX horodaté, enregistrement, lignes de contrôle, boucle, détection de débit, profils (SICS…)
+- [x] 2.7 Console série : paramètres, ASCII/HEX horodaté, enregistrement, lignes de contrôle, boucle, détection de débit, profils (SICS…)
   - fichiers : `casse/trame/internal/serial/{port.go,port_windows.go,port_unix.go,autobaud.go,profiles.go}`
   - test : `serial_test.go` sur paire pty Linux (équivalent com0com) ; manuel com0com
 - [~] 2.8 Processus tenant un port COM (handles système, admin)
-- [ ] 2.9 Testeur de douchette clavier : détection QWERTY/AZERTY BE/FR, codes de configuration
+- [x] 2.9 Testeur de douchette clavier : détection QWERTY/AZERTY BE/FR, codes de configuration
   - test : `scanner_test.go`
-- [ ] 2.10 CLI, GUI, i18n, rapport
+- [x] 2.10 CLI, GUI, i18n, rapport
 
 ## Phase 3 — Mire
 
@@ -204,6 +204,11 @@
 - Presse : mode serveur distant : stratégies, journaux et dossier spool du serveur non lus à distance (limite affichée).
 - Presse : suppression de port via PowerShell `Remove-PrinterPort` (module PrintManagement, Windows 8+), export de file via `printui /Ss`.
 - Presse : toute la collecte et les réparations Windows sont validées par compilation uniquement → TESTS_WINDOWS.md P1–P28.
+- Trame : UCSI/Power Delivery non exposé par Windows aux applications → seule la puissance de charge de la batterie est mesurée (« au mieux », limite affichée).
+- Trame : recherche du processus tenant un port COM par énumération des handles système (NtQuerySystemInformation) : admin requis, NtQueryObject borné à 300 ms par handle.
+- Trame : codes de configuration des douchettes non reproduits (propriété des constructeurs) : le rapport nomme le réglage à scanner dans le guide du lecteur.
+- Trame : tests série sur paires pty Linux (équivalent com0com) ; lignes CTS/DSR/DCD/RI non disponibles sur pty, validées sur Windows (T15).
+- Trame : énumération USB, ComDB, fantômes, moniteur : validés par compilation → TESTS_WINDOWS.md T1–T24.
 
 ## Journal des sessions
 
@@ -216,3 +221,7 @@
   spouleur (collecte, analyse, réparations), scan-to SMB/SMTP, découverte, parc CSV, CLI + GUI. Tests de bout en bout sur le banc
   (agent SNMP .snmprec, serveur IPP, écouteur 9100, LPD). UI vérifiée dans Chromium headless via `tools/uipreview` + `tools/benchd`
   (dialogue safety, rendu des rapports). Critère de fin phase 1 atteint côté banc.
+- 2026-12-01 (suite) : phase 2 Trame : usb.ids (BSD-3 vérifiée), descripteurs, arbre USB Windows (IOCTL usbioctl), diagnostics,
+  codes problème (30 expliqués FR/NL/EN), ComDB/fantômes + nettoyage safety, console série (Windows + termios), boucle, autobaud,
+  profils SICS…, processus tenant un COM, moniteur, testeur de douchette (QWERTY/AZERTY/QWERTZ, Code 128). Critère de fin :
+  tests sur paires pty (équivalent com0com) + arbre USB simulé OK.

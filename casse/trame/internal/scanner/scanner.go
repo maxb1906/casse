@@ -56,6 +56,7 @@ type Diagnosis struct {
 	Prefix    string      `json:"prefix,omitempty"`
 	Suffix    string      `json:"suffix,omitempty"`
 	Missing   int         `json:"missing"`
+	Probable  bool        `json:"probable,omitempty"` // diagnostic de disposition avec lecture partiellement altérée
 }
 
 // similarity : 1 - distance de Levenshtein normalisée.
@@ -131,12 +132,15 @@ func Analyze(ref, received, pcLayout string) Diagnosis {
 			d.Others = append(d.Others, c)
 		}
 	}
+	identity := similarity(ref, trimmed)
 	switch {
 	case best.Score >= 0.99 && best.Scanner != best.PC:
 		d.Kind = "layout"
+	case best.Score >= 0.75 && best.Scanner != best.PC && best.Score >= identity+0.2:
+		d.Kind, d.Probable = "layout", true
 	case best.Score >= 0.99 && best.CapsLock:
 		d.Kind = "capslock"
-	case len([]rune(trimmed)) < len([]rune(ref)) && similarity(ref, trimmed) > 0.6:
+	case len([]rune(trimmed)) < len([]rune(ref)) && identity > 0.6:
 		d.Kind = "dropped"
 		d.Missing = len([]rune(ref)) - len([]rune(trimmed))
 	default:

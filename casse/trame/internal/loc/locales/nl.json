@@ -193,6 +193,7 @@
  "trame.scan.layout.detail": "In toetsenbordemulatie verstuurt de scanner toetsposities: ingesteld voor een ander toetsenbord geeft hij verkeerde tekens (« Q » i.p.v. « A », « & » i.p.v. « 1 ») en zijn product-, patiënt- of lotnummers fout.",
  "trame.scan.layout.fix": "Scan de configuratiecode « %s » uit de programmeergids van de scanner (Zebra/Symbol: « Country Keyboard Type », Honeywell: « Keyboard Country », Datalogic: « Country Mode »), of activeer de emulatie « Alt + numeriek klavier » die met elke indeling werkt. Wijzig de indeling van de pc niet.",
  "trame.scan.ok": "Correcte lezing: scanner en pc gebruiken dezelfde indeling",
+ "trame.scan.probable": "(waarschijnlijk: lezing deels verstoord)",
  "trame.scanner.cli": "Scan de referentiebarcode « %s » in dit venster (of typ hem), dan Enter:",
  "trame.serial.closed": "Geen poort geopend",
  "trame.serial.inuse": "Poort %s is al geopend door een andere toepassing",

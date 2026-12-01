@@ -40,6 +40,10 @@ func TestAnalyze(t *testing.T) {
 	if d := Analyze(ref, "AQWZM-120.ay", "be"); d.Kind != "dropped" || d.Missing != 2 {
 		t.Fatalf("%+v", d)
 	}
+	// Lecture partiellement altérée : disposition probable.
+	if d := Analyze(ref, "QAZWM)&é)à:qy=", "be"); d.Kind != "layout" || !d.Probable || d.Best.Scanner != "us" {
+		t.Fatalf("%+v", d)
+	}
 	if d := Analyze(ref, "", "be"); d.Kind != "empty" {
 		t.Fatal(d)
 	}
