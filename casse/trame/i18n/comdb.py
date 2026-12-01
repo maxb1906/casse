@@ -1,0 +1,12 @@
+T = {
+"trame.comdb.reserved": ("%d numéro(s) de port COM réservé(s) sans périphérique branché — prochain port attribué : COM%d", "%d COM-poortnummer(s) gereserveerd zonder aangesloten apparaat — volgende poort: COM%d", "%d COM port number(s) reserved with no device plugged in — next port assigned: COM%d"),
+"trame.comdb.reserved.detail": ("Chaque nouveau câble ou douchette série reçoit un nouveau numéro (« COM37 ») ; beaucoup de logiciels de caisse, balances ou automates n'acceptent que COM1 à COM9.", "Elke nieuwe kabel of seriële scanner krijgt een nieuw nummer (« COM37 »); veel kassa-, weegschaal- of PLC-software aanvaardt enkel COM1 tot COM9.", "Each new cable or serial scanner gets a new number (\"COM37\"); many POS, scale or PLC programs only accept COM1 to COM9."),
+"trame.comdb.reserved.fix": ("Utiliser « Nettoyer les ports COM » : liste exacte, point de restauration proposé, sauvegarde de ComDB, puis libération.", "Gebruik « COM-poorten opruimen »: exacte lijst, herstelpunt voorgesteld, back-up van ComDB, dan vrijgave.", "Use \"Clean up COM ports\": exact list, restore point offered, ComDB backup, then release."),
+"trame.phantoms": ("%d périphérique(s) fantôme(s) USB/série (dont %d port(s) série)", "%d spookapparaat/-apparaten USB/serieel (waarvan %d seriële poort(en))", "%d phantom USB/serial device(s) (%d serial port(s))"),
+"trame.phantoms.detail": ("Périphériques déjà branchés un jour et restés installés. Inoffensifs en général, mais ils conservent leurs numéros de port COM.", "Apparaten die ooit aangesloten waren en geïnstalleerd bleven. Meestal onschadelijk, maar ze houden hun COM-poortnummer.", "Devices plugged in once and left installed. Usually harmless, but they keep their COM port numbers."),
+"trame.comdb.noadmin": ("Lecture sans droits administrateur : le nettoyage nécessitera l'élévation", "Lezen zonder beheerdersrechten: opruimen vereist verhoging", "Read without administrator rights: cleanup will require elevation"),
+"trame.comdb.clean": ("Nettoyer les ports COM", "COM-poorten opruimen", "Clean up COM ports"),
+"trame.comdb.restorepoint": ("Créer un point de restauration système", "Een systeemherstelpunt maken", "Create a system restore point"),
+"trame.comdb.remove": ("Désinstaller le périphérique fantôme « %s » %s", "Spookapparaat « %s » %s verwijderen", "Uninstall phantom device \"%s\" %s"),
+"trame.comdb.free": ("Libérer les réservations : %s", "Reserveringen vrijgeven: %s", "Release reservations: %s"),
+}
