@@ -1,0 +1,51 @@
+name: ci
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-go@v5
+        with: { go-version-file: go.mod }
+      - uses: actions/setup-node@v4
+        with: { node-version: lts/* }
+      - name: Outils
+        run: make deps
+      - name: go vet (linux + windows)
+        run: make vet
+      - name: Tests
+        run: make test
+      - name: Lint
+        run: make lint
+      - name: Contrôle zéro réseau (Feuillet)
+        run: make zeronet
+      - name: Licences
+        run: make licenses
+      - name: Build Windows (amd64, arm64)
+        run: make windows
+      - uses: actions/upload-artifact@v4
+        with:
+          name: casse-windows
+          path: dist/
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version-file: go.mod }
+      - name: Tests sous Windows (code Windows compilé et exécuté)
+        run: go test ./...
+      - name: Fumée CLI
+        shell: pwsh
+        run: |
+          go run ./tools/winres -version 0.0.0
+          go build -tags desktop,production -o casse.exe ./casse/console/cmd/casse
+          ./casse.exe --version

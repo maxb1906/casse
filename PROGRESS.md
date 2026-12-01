@@ -55,11 +55,11 @@
 - [x] 0.8 `shared/eventlog` : requêtes `wevtapi` (EvtQuery/EvtRender XML) derrière interface ; analyseur XML d'événements pur Go
   - fichiers : `shared/eventlog/{eventlog.go,xml.go,wevt_windows.go,wevt_other.go}`
   - test : `xml_test.go` sur des XML d'événements réels (PrintService 307/372, Display 4101, Kernel-PnP)
-- [~] 0.9 `shared/discovery` : énumération de plages (CIDR, limites), sonde TCP à débit limité, ARP (`GetIpNetTable2`), mDNS/DNS-SD, WS-Discovery, client SNMP v1/v2c/v3 (gosnmp), base OUI
+- [x] 0.9 `shared/discovery` : énumération de plages (CIDR, limites), sonde TCP à débit limité, ARP (`GetIpNetTable2`), mDNS/DNS-SD, WS-Discovery, client SNMP v1/v2c/v3 (gosnmp), base OUI
   - fichiers : `shared/discovery/{targets,tcpprobe,mdns,wsd,snmp,oui,arp_windows,arp_other}.go`
   - test : `targets_test.go`, `mdns_test.go` (paquets encodés/décodés), `wsd_test.go` (ProbeMatches réels), `snmp_test.go` contre l'agent du banc
-- [ ] 0.10 `shared/testbench` : agent SNMP (`.snmprec`), serveur IPP, écouteur 9100, serveur LPD
-  - fichiers : `shared/testbench/{snmpagent,ipp,raw9100,lpd}.go`, `testdata/*.snmprec`
+- [x] 0.10 `shared/testbench` : agent SNMP v1/v2c (`.snmprec`), écouteur 9100 avec réponses PJL, serveur LPD. Le serveur IPP vit dans `casse/presse/internal/ipp` (réutilise le codec IPP).
+  - fichiers : `shared/testbench/{snmpagent,raw9100,lpd}.go`, `testdata/*.snmprec` (synthétiques, générés par `tools/gensnmprec/gen.py`)
   - test : `testbench_test.go`
 - [x] 0.11 `shared/app` : squelette commun d'un outil (dispatch CLI/GUI, drapeaux communs `--json --html --ticket --lang --yes`, AttachConsole, sortie des rapports, runner Wails)
   - fichiers : `shared/app/{app.go,cli.go,console_windows.go,console_other.go,wails.go}`
@@ -67,7 +67,7 @@
 - [x] 0.12 Exe « hello » Wails construit pour windows/amd64 et arm64 par `make windows`
   - fichiers : `casse/console/main.go` (squelette)
   - test : `make windows` produit des PE32+ GUI (vérifié par `tools/pecheck`)
-- [ ] 0.13 CI GitHub Actions : Linux (test, lint, vet, build windows, contrôle zéro réseau) + job `windows-latest` (tests compilés pour Windows)
+- [~] 0.13 CI GitHub Actions : Linux (test, lint, vet, build windows, contrôle zéro réseau) + job `windows-latest` (tests compilés pour Windows)
   - fichiers : `.github/workflows/ci.yml`
   - test : syntaxe validée (`actionlint` si disponible) ; jobs exécutables localement via `make ci`
 - [x] 0.14 `THIRD_PARTY_LICENSES.md` initial + `tools/licensecheck` (refuse GPL/AGPL dans `go list -deps`)
@@ -196,7 +196,9 @@
 
 ## Limites connues
 
-_(à compléter au fil des phases)_
+- Enregistrements SNMP du banc **synthétiques** (structure MIB fidèle, valeurs inventées) : à compléter par de vrais `.snmprec` (snmpsim) d'imprimantes réelles.
+- L'agent SNMP du banc ne gère pas SNMPv3 : le client v3 (gosnmp, USM) n'est validé que par compilation ; à tester contre snmpsim ou une imprimante réelle (voir `TESTS_WINDOWS.md`).
+- CI : workflow écrit mais jamais exécuté (pas de dépôt distant configuré).
 
 ## Journal des sessions
 
