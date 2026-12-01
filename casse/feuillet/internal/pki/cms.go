@@ -285,9 +285,13 @@ func ParseTimeStamp(der []byte) (*TSTInfo, error) {
 			Alg  algID
 			Hash []byte
 		}
-		Serial  *big.Int
-		GenTime time.Time `asn1:"generalized"`
-		Rest    asn1.RawContent
+		Serial   *big.Int
+		GenTime  time.Time     `asn1:"generalized"`
+		Accuracy asn1.RawValue `asn1:"optional"`
+		Ordering bool          `asn1:"optional,default:false"`
+		Nonce    *big.Int      `asn1:"optional"`
+		TSA      asn1.RawValue `asn1:"optional,explicit,tag:0"`
+		Ext      asn1.RawValue `asn1:"optional,tag:1"`
 	}
 	if _, err := asn1.Unmarshal(sd.EContent, &t); err != nil {
 		return nil, fmt.Errorf("TSTInfo : %w", err)
