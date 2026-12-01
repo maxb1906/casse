@@ -213,7 +213,10 @@
     return el("div", { class: "cx-panel" }, el("h2", null, s.title),
       s.text ? el("p", { style: { whiteSpace: "pre-wrap" } }, s.text) : null,
       s.kv ? kv(s.kv) : null,
-      (s.tables || []).map((tb) => table(tb.columns.map((c, i) => ({ key: i, label: c })), tb.rows.map((r) => Object.assign({}, r)), { filter: tb.rows.length > 15 })),
+      (s.tables || []).map((tb) => {
+        const rows = (tb.rows || []).map((r) => Object.assign({}, r));
+        return table((tb.columns || []).map((c, i) => ({ key: i, label: c })), rows, { filter: rows.length > 15 });
+      }),
       (s.children || []).map(sectionView));
   }
 
@@ -263,11 +266,11 @@
         const r = await call("app.setLang", { lang: e.target.value }); messages = r.messages; Casse.info.lang = r.lang;
         document.documentElement.lang = r.lang; applyI18n(); if (opts.onLang) opts.onLang(r.lang);
       } }, info.langs.map((l) => el("option", { value: l, selected: l === info.lang }, l.toUpperCase())));
-      top.replaceChildren(el("div", { class: "cx-logo" }, (opts.letter || info.tool[0]).toUpperCase()), el("h1", null, info.title),
+      top.replaceChildren(...[el("div", { class: "cx-logo" }, (opts.letter || info.tool[0]).toUpperCase()), el("h1", null, info.title),
         info.offline ? el("span", { class: "cx-badge off", "data-i18n": "app.offline" }, t("app.offline")) : null,
         el("span", { class: "cx-badge " + (info.system.elevated ? "warning" : "mut"), "data-i18n": info.system.elevated ? "app.admin.yes" : "app.admin.no" }),
         el("span", { class: "sp" }), opts.extra || null, sel,
-        el("button", { class: "cx-btn", "data-i18n": "app.about", onclick: about }));
+        el("button", { class: "cx-btn", "data-i18n": "app.about", onclick: about })].filter(Boolean));
     }
     applyI18n();
     return info;

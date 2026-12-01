@@ -114,7 +114,7 @@ func Findings(l i18n.Localizer, r *Result) []report.Finding {
 			if reason == "none" || reason == "" {
 				continue
 			}
-			sev := report.SevInfo
+			var sev report.Severity
 			switch {
 			case strings.HasSuffix(reason, "-error"):
 				sev = report.SevProblem

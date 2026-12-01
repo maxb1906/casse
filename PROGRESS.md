@@ -5,7 +5,7 @@
 
 ## État courant
 
-- **Phase en cours :** 0 — socle
+- **Phase en cours :** 1 — Presse (terminée côté code ; validations Windows listées dans TESTS_WINDOWS.md) → prochaine : 2 — Trame
 - **Dernière mise à jour :** 2026-11-30
 
 ---
@@ -49,7 +49,7 @@
 - [x] 0.6 `shared/uikit` : thème CSS, composants JS (tableaux triables, onglets, badges de sévérité, dialogue de confirmation safety, export JSON/HTML/ticket, sélecteur de langue, « À propos » avec SHA-256), pont `api.call`
   - fichiers : `shared/uikit/assets/{casse.css,casse.js}`, `shared/uikit/uikit.go` (FS combiné)
   - test : `uikit_test.go` (assets présents, FS fusionné) + test JS `node --test shared/uikit/assets/casse.test.mjs`
-- [~] 0.7 `shared/winapi` : enveloppes `x/sys/windows` (registre, SetupAPI, CfgMgr32, DisplayConfig, winspool, services, élévation) derrière interfaces ; implémentations factices `_other.go` pour Linux
+- [x] 0.7 `shared/winapi` : enveloppes `x/sys/windows` (registre, SetupAPI, CfgMgr32, DisplayConfig, winspool, services, élévation) derrière interfaces ; implémentations factices `_other.go` pour Linux
   - fichiers : `shared/winapi/*_windows.go`, `*_other.go`, `winapi.go`
   - test : compilation `GOOS=windows` + tests des parties pures (décodage de structures, `multi-sz`)
 - [x] 0.8 `shared/eventlog` : requêtes `wevtapi` (EvtQuery/EvtRender XML) derrière interface ; analyseur XML d'événements pur Go
@@ -77,25 +77,25 @@
 
 **Critère de fin :** tests sur snmpsim (enregistrements `.snmprec`) + ippeveprinter (serveur IPP) + écouteur 9100.
 
-- [ ] 1.1 Modèle de données imprimante + MIB : Printer-MIB (RFC 3805 : supplies, life count, alertes, bacs, couvercles), Host-Resources-MIB (`hrPrinterStatus`, bitmask `hrPrinterDetectedErrorState`), valeurs spéciales `-1/-2/-3` affichées honnêtement
+- [x] 1.1 Modèle de données imprimante + MIB : Printer-MIB (RFC 3805 : supplies, life count, alertes, bacs, couvercles), Host-Resources-MIB (`hrPrinterStatus`, bitmask `hrPrinterDetectedErrorState`), valeurs spéciales `-1/-2/-3` affichées honnêtement
   - fichiers : `casse/presse/internal/mib/{printermib,hostres,special}.go`
   - test : `mib_test.go` sur 4 enregistrements `.snmprec` (HP, Kyocera, Brother, Ricoh)
-- [ ] 1.2 MIB privées constructeurs (HP, Ricoh, Kyocera, Brother, Canon, Xerox, Lexmark, Konica Minolta, Sharp, Epson) : compteurs couleur/mono/copie/scan, consommable non d'origine, codes service
+- [x] 1.2 MIB privées constructeurs (HP, Ricoh, Kyocera, Brother, Canon, Xerox, Lexmark, Konica Minolta, Sharp, Epson) : compteurs couleur/mono/copie/scan, consommable non d'origine, codes service
   - fichiers : `casse/presse/internal/mib/vendors.go`
   - test : `vendors_test.go` (un cas par constructeur)
-- [ ] 1.3 Client IPP (Get-Printer-Attributes, Get-Jobs, Print-Job) + IPPS
+- [x] 1.3 Client IPP (Get-Printer-Attributes, Get-Jobs, Print-Job) + IPPS
   - fichiers : `casse/presse/internal/ipp/{encoding,client}.go`
   - test : `ipp_test.go` (encodage RFC 8010, client contre serveur du banc)
-- [ ] 1.4 PJL sur 9100 (`INFO ID/STATUS/PAGECOUNT/CONFIG`, `USTATUS`) + LPD (RFC 1179)
+- [x] 1.4 PJL sur 9100 (`INFO ID/STATUS/PAGECOUNT/CONFIG`, `USTATUS`) + LPD (RFC 1179)
   - fichiers : `casse/presse/internal/pjl/pjl.go`, `internal/lpd/lpd.go`
   - test : `pjl_test.go`, `lpd_test.go` contre le banc
-- [ ] 1.5 Croisement SNMP/IPP/PJL → constats (incohérences signalées)
+- [x] 1.5 Croisement SNMP/IPP/PJL → constats (incohérences signalées)
   - fichiers : `casse/presse/internal/diag/{probe,findings}.go`
   - test : `findings_test.go`
-- [ ] 1.6 Pages de diagnostic brutes PCL5, PCL XL, PostScript, texte (poste, IP source, horodatage, langage, motif) + envoi 9100/IPP/LPD avec aperçu + confirmation (safety)
+- [x] 1.6 Pages de diagnostic brutes PCL5, PCL XL, PostScript, texte (poste, IP source, horodatage, langage, motif) + envoi 9100/IPP/LPD avec aperçu + confirmation (safety)
   - fichiers : `casse/presse/internal/testpage/{pcl5,pclxl,ps,text}.go`
   - test : `testpage_test.go` (flux validés par l'écouteur 9100 : en-têtes UEL/PJL, opérateurs PCL XL bien formés, PS DSC)
-- [ ] 1.7 Découverte : files locales → port → IP (winspool), balayage sous-réseau (SNMP, mDNS `_ipp/_ipps/_pdl-datastream/_printer`, WSD, ports 9100/631/515), identification modèle/série, mode discret
+- [x] 1.7 Découverte : files locales → port → IP (winspool), balayage sous-réseau (SNMP, mDNS `_ipp/_ipps/_pdl-datastream/_printer`, WSD, ports 9100/631/515), identification modèle/série, mode discret
   - fichiers : `casse/presse/internal/discover/discover.go`, `internal/spooler/queues_windows.go`
   - test : `discover_test.go` (banc multi-agents sur 127.0.0.x)
 - [~] 1.8 Spouleur : état `spoolsv`, travaux bloqués, fichiers orphelins `spool\PRINTERS`, processeurs/moniteurs tiers, isolation des pilotes, pilotes doublons/obsolètes, files doublons, ports WSD/orphelins, journaux PrintService, audit Point-and-Print
@@ -105,14 +105,14 @@
   - fichiers : `casse/presse/internal/spooler/repair_windows.go`
   - test : `repair_test.go` (plans simulés) ; manuel Windows
 - [~] 1.10 Mode serveur d'impression (toutes les files/pilotes/ports, files dont l'IP ne répond plus)
-- [ ] 1.11 Scan vers dossier (SMB joignable, dialecte minimal SMBv1/2/3 par négociation, permissions) et courriel (SMTP, STARTTLS/TLS)
+- [x] 1.11 Scan vers dossier (SMB joignable, dialecte minimal SMBv1/2/3 par négociation, permissions) et courriel (SMTP, STARTTLS/TLS)
   - fichiers : `casse/presse/internal/scan/{smb,smtp}.go`
   - test : `smb_test.go` (négociation contre faux serveur), `smtp_test.go`
-- [ ] 1.12 Sécurité en lecture : communautés par défaut, SNMPv1 actif, web HTTP, firmware ancien
+- [x] 1.12 Sécurité en lecture : communautés par défaut, SNMPv1 actif, web HTTP, firmware ancien
   - test : `security_test.go`
-- [ ] 1.13 Vue parc : export CSV des compteurs/niveaux
+- [x] 1.13 Vue parc : export CSV des compteurs/niveaux
   - test : `fleet_test.go`
-- [ ] 1.14 CLI (`presse scan|probe|testpage|spooler|fleet|scan-to`), GUI Wails, i18n FR/NL/EN, rapport
+- [x] 1.14 CLI (`presse scan|probe|testpage|spooler|fleet|scan-to`), GUI Wails, i18n FR/NL/EN, rapport
   - test : `cli_test.go` (bout en bout sur le banc)
 
 ## Phase 2 — Trame
@@ -199,6 +199,11 @@
 - Enregistrements SNMP du banc **synthétiques** (structure MIB fidèle, valeurs inventées) : à compléter par de vrais `.snmprec` (snmpsim) d'imprimantes réelles.
 - L'agent SNMP du banc ne gère pas SNMPv3 : le client v3 (gosnmp, USM) n'est validé que par compilation ; à tester contre snmpsim ou une imprimante réelle (voir `TESTS_WINDOWS.md`).
 - CI : workflow écrit mais jamais exécuté (pas de dépôt distant configuré).
+- Presse : MIB privées (Ricoh, Kyocera, Canon, Xerox) issues de documentation publique, non validées sur matériel → marquées « * » dans l'UI et limite affichée au rapport. HP, Brother, Lexmark, Konica Minolta, Sharp, Epson : compteurs standard uniquement (Printer-MIB), pas de répartition couleur/N&B inventée.
+- Presse : LPD sans port source réservé (721-731) : les rares imprimantes qui l'exigent refuseront.
+- Presse : mode serveur distant : stratégies, journaux et dossier spool du serveur non lus à distance (limite affichée).
+- Presse : suppression de port via PowerShell `Remove-PrinterPort` (module PrintManagement, Windows 8+), export de file via `printui /Ss`.
+- Presse : toute la collecte et les réparations Windows sont validées par compilation uniquement → TESTS_WINDOWS.md P1–P28.
 
 ## Journal des sessions
 
@@ -207,3 +212,7 @@
   Reste en phase 0 : 0.7 winapi (SetupAPI/CfgMgr32/DisplayConfig/winspool à ajouter au fil des outils), 0.9 tests SNMP contre l'agent du banc,
   0.10 shared/testbench (agent .snmprec, IPP, 9100, LPD), 0.13 CI GitHub Actions, outil zeronet à brancher quand Feuillet existera.
   Prochaine étape : 0.10 puis phase 1 (Presse).
+- 2026-12-01 (suite) : phase 0 terminée (banc de test, CI). Phase 1 Presse : MIB, IPP, PJL, LPD, pages de test, sonde croisée,
+  spouleur (collecte, analyse, réparations), scan-to SMB/SMTP, découverte, parc CSV, CLI + GUI. Tests de bout en bout sur le banc
+  (agent SNMP .snmprec, serveur IPP, écouteur 9100, LPD). UI vérifiée dans Chromium headless via `tools/uipreview` + `tools/benchd`
+  (dialogue safety, rendu des rapports). Critère de fin phase 1 atteint côté banc.

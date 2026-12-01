@@ -44,7 +44,7 @@ func copyFile(src, dst string) error {
 	if err != nil {
 		return err
 	}
-	if err := os.WriteFile(dst, b, 0o600); err != nil {
+	if err := os.WriteFile(dst, b, 0o600); err != nil { //nolint:gosec // dst = dossier de sauvegarde de Presse + nom de fichier du spouleur
 		return err
 	}
 	if fi, err := os.Stat(src); err == nil {

@@ -69,10 +69,10 @@ func SMTPFindings(l i18n.Localizer, i SMTPInfo) []report.Finding {
 		return out
 	}
 	add("presse.smtp.ok", report.SevOK, "presse.smtp.ok", map[string]string{"banner": i.Banner})
-	switch {
-	case i.TLSVersion == "":
+	switch i.TLSVersion {
+	case "":
 		add("presse.smtp.notls", report.SevWarning, "presse.smtp.notls", nil)
-	case i.TLSVersion == "TLS 1.0" || i.TLSVersion == "TLS 1.1":
+	case "TLS 1.0", "TLS 1.1":
 		add("presse.smtp.oldtls", report.SevWarning, "presse.smtp.oldtls", nil, i.TLSVersion)
 	default:
 		add("presse.smtp.tls", report.SevOK, "presse.smtp.tls", nil, i.TLSVersion)
