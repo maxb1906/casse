@@ -35,7 +35,6 @@ var (
 var (
 	guidHostController = windows.GUID{Data1: 0x3ABF6F2D, Data2: 0x71C4, Data3: 0x462A, Data4: [8]byte{0x8A, 0x92, 0x1E, 0x68, 0x61, 0xE6, 0xAF, 0x27}}
 	cfgmgr32           = windows.NewLazySystemDLL("cfgmgr32.dll")
-	procCMGetParent    = cfgmgr32.NewProc("CM_Get_Parent")
 	procCMGetChild     = cfgmgr32.NewProc("CM_Get_Child")
 	procCMGetSibling   = cfgmgr32.NewProc("CM_Get_Sibling")
 	procCMGetDeviceID  = cfgmgr32.NewProc("CM_Get_Device_IDW")

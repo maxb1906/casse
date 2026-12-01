@@ -135,8 +135,8 @@ func (p *unixPort) Lines() (Lines, error) {
 	l := Lines{DTR: p.dtr, RTS: p.rts}
 	p.mu.Unlock()
 	v, err := unix.IoctlGetInt(p.fd, unix.TIOCMGET)
-	if err != nil {
-		return l, nil // pty : lignes d'entrée non disponibles
+	if err != nil { //nolint:nilerr // pty : lignes d'entrée non disponibles, l'état connu (DTR/RTS) reste valable
+		return l, nil
 	}
 	l.Known = true
 	l.CTS, l.DSR, l.RI, l.DCD = v&unix.TIOCM_CTS != 0, v&unix.TIOCM_DSR != 0, v&unix.TIOCM_RI != 0, v&unix.TIOCM_CD != 0

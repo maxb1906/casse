@@ -19,12 +19,14 @@ import (
 
 	"suites/casse/console"
 	"suites/casse/presse"
+	"suites/casse/trame"
 	"suites/shared/app"
 	"suites/shared/uikit"
 )
 
 var tools = map[string]func() *app.Tool{
 	"presse":  presse.Tool,
+	"trame":   trame.Tool,
 	"console": console.Tool,
 }
 

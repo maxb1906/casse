@@ -85,7 +85,7 @@ func parse(gz []byte) *DB {
 				d.products[uint32(curVendor)<<16|uint32(v)] = strings.TrimSpace(name)
 			case "class":
 				curSub = uint8(v)
-				d.subclasses[uint16(curClass)<<8|uint16(v)] = strings.TrimSpace(name)
+				d.subclasses[uint16(curClass)<<8|v] = strings.TrimSpace(name)
 			}
 		case strings.HasPrefix(l, "C "):
 			code, name, _ := strings.Cut(strings.TrimPrefix(l, "C "), "  ")
