@@ -5,7 +5,7 @@
 
 ## État courant
 
-- **Phase en cours :** v1.0.1 publiée (dépôt https://github.com/maxb1906/casse, GPL-3.0) ; v1.1.0 : arborescence alignée sur Établi (phases 0 à 6 terminées côté code). Reste : exécuter les vérifications manuelles de `docs/RECETTE.md` sur VM Windows 10/11 (x64 et ARM64) et reporter les résultats ; les cases `[~]` passent à `[x]` après validation.
+- **Phase en cours :** v1.0.1 publiée (dépôt https://github.com/maxb1906/casse, GPL-3.0)  ; v1.1.0 : licence GPL-3.0 et arborescence alignée sur Établi (phases 0 à 6 terminées côté code). Reste : exécuter les vérifications manuelles de `docs/RECETTE.md` sur VM Windows 10/11 (x64 et ARM64) et reporter les résultats ; les cases `[~]` passent à `[x]` après validation.
 - **Dernière mise à jour :** 2026-12-01
 
 ---
