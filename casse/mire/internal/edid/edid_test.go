@@ -38,7 +38,7 @@ func TestGenericAdapterEDID(t *testing.T) {
 	// EDID minimal typique d'un adaptateur/KVM : nom « LCD », sans série, 1024x768 max.
 	b := make([]byte, 128)
 	copy(b, header)
-	b[8], b[9] = 0x04, 0x43 // « ACC »
+	b[8], b[9] = 0x04, 0x43 // « ABC »
 	b[18], b[19] = 1, 3
 	b[20] = 0x80
 	b[36] = 0x08 // 1024x768@60
@@ -55,7 +55,7 @@ func TestGenericAdapterEDID(t *testing.T) {
 	}
 	b[127] = -s
 	e, err := Parse(b)
-	if err != nil || !e.Generic() || !contains(e.Problems, "generic") || e.Manufacturer != "ACC" {
+	if err != nil || !e.Generic() || !contains(e.Problems, "generic") || e.Manufacturer != "ABC" {
 		t.Fatalf("%v %+v", err, e)
 	}
 }
