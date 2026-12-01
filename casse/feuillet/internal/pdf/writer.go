@@ -231,3 +231,6 @@ func (w *Writer) Mapped(d *Document, src Ref) (Ref, bool) {
 	r, ok := w.copied[d][src.Num]
 	return r, ok
 }
+
+// Len renvoie le nombre d'objets du writer.
+func (w *Writer) Len() int { return len(w.objs) }
