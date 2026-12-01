@@ -223,10 +223,10 @@ func newSecurity(enc Dict, id0 []byte, password string, resolve func(Object) Obj
 			return nil, errors.New("dictionnaire de chiffrement AES-256 invalide")
 		}
 		if bytes.Equal(hash2B(pw, o[32:40], u[:48], s.R), o[:32]) && len(oe) >= 32 {
-			s.key = aesNoPad(hash2B(pw, o[40:48], u[:48], s.R), make([]byte, 16), oe[:32], true)
+			s.key = aesNoPad(hash2B(pw, o[40:48], u[:48], s.R), make([]byte, 16), oe[:32], true) //nolint:gosec // IV nul imposé par ISO 32000-2 §7.6.4.3.3
 			s.Owner = true
 		} else if bytes.Equal(hash2B(pw, u[32:40], nil, s.R), u[:32]) && len(ue) >= 32 {
-			s.key = aesNoPad(hash2B(pw, u[40:48], nil, s.R), make([]byte, 16), ue[:32], true)
+			s.key = aesNoPad(hash2B(pw, u[40:48], nil, s.R), make([]byte, 16), ue[:32], true) //nolint:gosec // IV nul imposé par ISO 32000-2 §7.6.4.3.3
 		} else {
 			return nil, ErrPassword
 		}
@@ -414,9 +414,9 @@ func newWriteSecurity(o EncryptOptions, id0 []byte) (*security, Dict) {
 	_, _ = rand.Read(salts)
 	uvs, uks, ovs, oks := salts[0:8], salts[8:16], salts[16:24], salts[24:32]
 	U := append(append(hash2B([]byte(o.UserPassword), uvs, nil, 6), uvs...), uks...)
-	UE := aesNoPad(hash2B([]byte(o.UserPassword), uks, nil, 6), make([]byte, 16), key, false)
+	UE := aesNoPad(hash2B([]byte(o.UserPassword), uks, nil, 6), make([]byte, 16), key, false) //nolint:gosec // IV nul imposé par ISO 32000-2
 	O := append(append(hash2B([]byte(owner), ovs, U, 6), ovs...), oks...)
-	OE := aesNoPad(hash2B([]byte(owner), oks, U, 6), make([]byte, 16), key, false)
+	OE := aesNoPad(hash2B([]byte(owner), oks, U, 6), make([]byte, 16), key, false) //nolint:gosec // IV nul imposé par ISO 32000-2
 	perms := make([]byte, 16)
 	binary.LittleEndian.PutUint32(perms, uint32(p))
 	copy(perms[4:], []byte{0xFF, 0xFF, 0xFF, 0xFF, 'T', 'a', 'd', 'b'})

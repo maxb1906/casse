@@ -2,6 +2,7 @@ package meta
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -59,7 +60,7 @@ func InspectBytes(name string, b []byte) FileReport {
 	case "pdf":
 		d, err := pdf.Open(b, "")
 		if err != nil {
-			if err == pdf.ErrPassword {
+			if errors.Is(err, pdf.ErrPassword) {
 				add("encrypted", "", 1)
 				return r
 			}
@@ -183,7 +184,7 @@ func InspectFolder(dir string, recursive bool, maxFiles int) ([]FileReport, erro
 	var out []FileReport
 	err := filepath.WalkDir(dir, func(p string, e os.DirEntry, err error) error {
 		if err != nil {
-			return nil
+			return nil //nolint:nilerr // entrée illisible : ignorée, le parcours continue
 		}
 		if e.IsDir() {
 			if p != dir && !recursive {
@@ -196,12 +197,12 @@ func InspectFolder(dir string, recursive bool, maxFiles int) ([]FileReport, erro
 		}
 		fi, err := e.Info()
 		if err != nil || fi.Size() > 512<<20 {
-			return nil
+			return nil //nolint:nilerr // fichier disparu ou trop gros : ignoré
 		}
-		b, err := os.ReadFile(p)
+		b, err := os.ReadFile(p) //nolint:gosec // lecture seule d'un dossier choisi par l'utilisateur
 		if err != nil {
 			out = append(out, FileReport{Path: p, Kind: "autre", Error: err.Error()})
-			return nil
+			return nil //nolint:nilerr // l'erreur est consignée dans le rapport du fichier
 		}
 		r := InspectBytes(p, b)
 		if r.Kind != "autre" {

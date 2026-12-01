@@ -2,7 +2,7 @@
 
 package i18n
 
-import "golang.org/x/sys/windows"
+import windows "suites/shared/winlite"
 
 var procGetUserDefaultUILanguage = windows.NewLazySystemDLL("kernel32.dll").NewProc("GetUserDefaultUILanguage")
 

@@ -1,8 +1,9 @@
 package report
 
 import (
+	"bufio"
 	_ "embed"
-	"html/template"
+	"html"
 	"io"
 	"sort"
 	"time"
@@ -11,75 +12,171 @@ import (
 //go:embed report.css
 var reportCSS string
 
-var htmlTpl = template.Must(template.New("r").Funcs(template.FuncMap{
-	"L":    func(r *Report, k string) string { return label(r.Language, k) },
-	"css":  func() template.CSS { return template.CSS(reportCSS) }, //nolint:gosec // CSS embarqué, constant
-	"ts":   func(t time.Time) string { return t.Local().Format("2006-01-02 15:04:05") },
-	"sevL": func(r *Report, s Severity) string { return label(r.Language, string(s)) },
-	"keys": func(m map[string]string) []string {
-		k := make([]string, 0, len(m))
-		for x := range m {
-			k = append(k, x)
-		}
-		sort.Strings(k)
-		return k
-	},
-	"yn": func(r *Report, b bool) string {
-		if b {
-			return label(r.Language, "yes")
-		}
-		return label(r.Language, "no")
-	},
-}).Parse(`<!doctype html>
-<html lang="{{.Language}}"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{{.Title}}</title><style>{{css}}</style></head>
-<body><main>
-{{template "report" .}}
-<footer>{{L . "generated"}} {{.Suite}} / {{.Tool}} {{.ToolVersion}} — schema {{.SchemaVersion}}</footer>
-</main></body></html>
-{{define "report"}}
-<header class="rh sev-{{.Worst}}">
- <h1>{{.Title}}</h1>
- <dl class="meta">
-  <div><dt>{{L . "tool"}}</dt><dd>{{.Tool}} {{.ToolVersion}}</dd></div>
-  <div><dt>{{L . "host"}}</dt><dd>{{.Host.Name}}</dd></div>
-  <div><dt>{{L . "os"}}</dt><dd>{{.Host.OS}}</dd></div>
-  {{if .Host.User}}<div><dt>{{L . "user"}}</dt><dd>{{.Host.User}}</dd></div>{{end}}
-  <div><dt>{{L . "elevated"}}</dt><dd>{{yn . .Host.Elevated}}</dd></div>
-  <div><dt>{{L . "started"}}</dt><dd>{{ts .StartedAt}}</dd></div>
-  <div><dt>{{L . "finished"}}</dt><dd>{{ts .FinishedAt}}</dd></div>
- </dl>
-</header>
-<section><h2>{{L . "findings"}}</h2>
-{{$r := .}}
-{{if not .Findings}}<p>{{L . "none"}}</p>{{end}}
-{{range .Findings}}
-<article class="finding sev-{{.Severity}}">
- <h3><span class="badge sev-{{.Severity}}">{{sevL $r .Severity}}</span> {{.Title}}{{if .Subject}} <small>— {{.Subject}}</small>{{end}}</h3>
- {{if .Detail}}<p>{{.Detail}}</p>{{end}}
- {{if .Remediation}}<p class="rem"><b>{{L $r "remediation"}} :</b> {{.Remediation}}</p>{{end}}
- {{if .NeedsAdmin}}<p class="adm">⚠ {{L $r "needs_admin"}}</p>{{end}}
- {{if .Evidence}}<details><summary>{{L $r "evidence"}}</summary><table class="kv">{{$e := .Evidence}}{{range keys .Evidence}}<tr><th>{{.}}</th><td><code>{{index $e .}}</code></td></tr>{{end}}</table></details>{{end}}
- <div class="code">{{.Code}}{{if .Source}} · {{.Source}}{{end}}</div>
-</article>
-{{end}}
-</section>
-{{range .Sections}}{{template "section" .}}{{end}}
-{{if .Limits}}<section class="limits"><h2>{{L . "limits"}}</h2><ul>{{range .Limits}}<li>{{.}}</li>{{end}}</ul></section>{{end}}
-{{if .Actions}}<section><h2>{{L . "actions"}}</h2><table class="grid"><thead><tr><th>{{L . "time"}}</th><th>{{L . "action"}}</th><th>{{L . "phase"}}</th><th>{{L . "target"}}</th><th>{{L . "detail"}}</th></tr></thead><tbody>
-{{range .Actions}}<tr class="ph-{{.Phase}}"><td>{{ts .Time}}</td><td>{{.Action}}</td><td>{{.Phase}}</td><td>{{.Target}}</td><td>{{.Detail}}{{if .Error}} <b>{{.Error}}</b>{{end}}{{range .Backups}}<br><code>{{.}}</code>{{end}}</td></tr>{{end}}
-</tbody></table></section>{{end}}
-{{if .Databases}}<section><h2>{{L . "databases"}}</h2><ul>{{range .Databases}}<li>{{.Name}} — {{.Version}}{{if .License}} ({{.License}}){{end}}</li>{{end}}</ul></section>{{end}}
-{{range .Children}}<div class="child">{{template "report" .}}</div>{{end}}
-{{end}}
-{{define "section"}}<section id="{{.ID}}"><h2>{{.Title}}</h2>
-{{if .Text}}<p class="pre">{{.Text}}</p>{{end}}
-{{if .KV}}<table class="kv">{{range .KV}}<tr><th>{{index . 0}}</th><td>{{index . 1}}</td></tr>{{end}}</table>{{end}}
-{{range .Tables}}<table class="grid"><thead><tr>{{range .Columns}}<th>{{.}}</th>{{end}}</tr></thead><tbody>{{range .Rows}}<tr>{{range .}}<td>{{.}}</td>{{end}}</tr>{{end}}</tbody></table>{{end}}
-{{range .Children}}<div class="sub">{{template "section" .}}</div>{{end}}
-</section>{{end}}`))
+// Rendu HTML écrit à la main (pas html/template) : html/template importe
+// net/url, interdit dans l'arbre de dépendances de Feuillet (zéro réseau).
+// Toute valeur variable passe par esc().
+
+func esc(s string) string { return html.EscapeString(s) }
+
+func ts(t time.Time) string { return t.Local().Format("2006-01-02 15:04:05") }
+
+type htmlWriter struct {
+	*bufio.Writer
+	lang string
+}
+
+func (w *htmlWriter) s(parts ...string) {
+	for _, p := range parts {
+		_, _ = w.WriteString(p)
+	}
+}
+
+func (w *htmlWriter) L(k string) string { return esc(label(w.lang, k)) }
 
 // WriteHTML produit un document HTML autonome (CSS intégré, aucun script,
 // aucune ressource externe).
-func (r *Report) WriteHTML(w io.Writer) error { return htmlTpl.Execute(w, r) }
+func (r *Report) WriteHTML(out io.Writer) error {
+	w := &htmlWriter{Writer: bufio.NewWriter(out), lang: r.Language}
+	w.s(`<!doctype html>`, "\n", `<html lang="`, esc(r.Language), `"><head><meta charset="utf-8">`, "\n",
+		`<meta name="viewport" content="width=device-width,initial-scale=1">`, "\n",
+		`<title>`, esc(r.Title), `</title><style>`, reportCSS, `</style></head>`, "\n<body><main>\n")
+	w.report(r)
+	w.s(`<footer>`, w.L("generated"), " ", esc(r.Suite), " / ", esc(r.Tool), " ", esc(r.ToolVersion), " — schema ", esc(r.SchemaVersion), "</footer>\n</main></body></html>\n")
+	return w.Flush()
+}
+
+func (w *htmlWriter) report(r *Report) {
+	saved := w.lang
+	w.lang = r.Language
+	defer func() { w.lang = saved }()
+	yn := w.L("no")
+	if r.Host.Elevated {
+		yn = w.L("yes")
+	}
+	w.s(`<header class="rh sev-`, esc(string(r.Worst())), `">`, "\n <h1>", esc(r.Title), "</h1>\n <dl class=\"meta\">\n")
+	kv := func(k, v string) { w.s("  <div><dt>", w.L(k), "</dt><dd>", v, "</dd></div>\n") }
+	kv("tool", esc(r.Tool+" "+r.ToolVersion))
+	kv("host", esc(r.Host.Name))
+	kv("os", esc(r.Host.OS))
+	if r.Host.User != "" {
+		kv("user", esc(r.Host.User))
+	}
+	kv("elevated", yn)
+	kv("started", esc(ts(r.StartedAt)))
+	kv("finished", esc(ts(r.FinishedAt)))
+	w.s(" </dl>\n</header>\n<section><h2>", w.L("findings"), "</h2>\n")
+	if len(r.Findings) == 0 {
+		w.s("<p>", w.L("none"), "</p>\n")
+	}
+	for _, f := range r.Findings {
+		sev := esc(string(f.Severity))
+		w.s(`<article class="finding sev-`, sev, `">`, "\n <h3><span class=\"badge sev-", sev, `">`, w.L(string(f.Severity)), "</span> ", esc(f.Title))
+		if f.Subject != "" {
+			w.s(" <small>— ", esc(f.Subject), "</small>")
+		}
+		w.s("</h3>\n")
+		if f.Detail != "" {
+			w.s(" <p>", esc(f.Detail), "</p>\n")
+		}
+		if f.Remediation != "" {
+			w.s(` <p class="rem"><b>`, w.L("remediation"), " :</b> ", esc(f.Remediation), "</p>\n")
+		}
+		if f.NeedsAdmin {
+			w.s(` <p class="adm">⚠ `, w.L("needs_admin"), "</p>\n")
+		}
+		if len(f.Evidence) > 0 {
+			keys := make([]string, 0, len(f.Evidence))
+			for k := range f.Evidence {
+				keys = append(keys, k)
+			}
+			sort.Strings(keys)
+			w.s(" <details><summary>", w.L("evidence"), `</summary><table class="kv">`)
+			for _, k := range keys {
+				w.s("<tr><th>", esc(k), "</th><td><code>", esc(f.Evidence[k]), "</code></td></tr>")
+			}
+			w.s("</table></details>\n")
+		}
+		w.s(` <div class="code">`, esc(f.Code))
+		if f.Source != "" {
+			w.s(" · ", esc(f.Source))
+		}
+		w.s("</div>\n</article>\n")
+	}
+	w.s("</section>\n")
+	for _, s := range r.Sections {
+		w.section(s)
+	}
+	if len(r.Limits) > 0 {
+		w.s(`<section class="limits"><h2>`, w.L("limits"), "</h2><ul>")
+		for _, l := range r.Limits {
+			w.s("<li>", esc(l), "</li>")
+		}
+		w.s("</ul></section>\n")
+	}
+	if len(r.Actions) > 0 {
+		w.s("<section><h2>", w.L("actions"), `</h2><table class="grid"><thead><tr><th>`, w.L("time"), "</th><th>", w.L("action"), "</th><th>",
+			w.L("phase"), "</th><th>", w.L("target"), "</th><th>", w.L("detail"), "</th></tr></thead><tbody>\n")
+		for _, a := range r.Actions {
+			w.s(`<tr class="ph-`, esc(a.Phase), `"><td>`, esc(ts(a.Time)), "</td><td>", esc(a.Action), "</td><td>", esc(a.Phase), "</td><td>", esc(a.Target), "</td><td>", esc(a.Detail))
+			if a.Error != "" {
+				w.s(" <b>", esc(a.Error), "</b>")
+			}
+			for _, b := range a.Backups {
+				w.s("<br><code>", esc(b), "</code>")
+			}
+			w.s("</td></tr>\n")
+		}
+		w.s("</tbody></table></section>\n")
+	}
+	if len(r.Databases) > 0 {
+		w.s("<section><h2>", w.L("databases"), "</h2><ul>")
+		for _, d := range r.Databases {
+			w.s("<li>", esc(d.Name), " — ", esc(d.Version))
+			if d.License != "" {
+				w.s(" (", esc(d.License), ")")
+			}
+			w.s("</li>")
+		}
+		w.s("</ul></section>\n")
+	}
+	for _, c := range r.Children {
+		w.s(`<div class="child">`)
+		w.report(c)
+		w.s("</div>\n")
+	}
+}
+
+func (w *htmlWriter) section(s Section) {
+	w.s(`<section id="`, esc(s.ID), `"><h2>`, esc(s.Title), "</h2>\n")
+	if s.Text != "" {
+		w.s(`<p class="pre">`, esc(s.Text), "</p>\n")
+	}
+	if len(s.KV) > 0 {
+		w.s(`<table class="kv">`)
+		for _, kv := range s.KV {
+			w.s("<tr><th>", esc(kv[0]), "</th><td>", esc(kv[1]), "</td></tr>")
+		}
+		w.s("</table>\n")
+	}
+	for _, t := range s.Tables {
+		w.s(`<table class="grid"><thead><tr>`)
+		for _, c := range t.Columns {
+			w.s("<th>", esc(c), "</th>")
+		}
+		w.s("</tr></thead><tbody>")
+		for _, row := range t.Rows {
+			w.s("<tr>")
+			for _, c := range row {
+				w.s("<td>", esc(c), "</td>")
+			}
+			w.s("</tr>")
+		}
+		w.s("</tbody></table>\n")
+	}
+	for _, c := range s.Children {
+		w.s(`<div class="sub">`)
+		w.section(c)
+		w.s("</div>\n")
+	}
+	w.s("</section>\n")
+}

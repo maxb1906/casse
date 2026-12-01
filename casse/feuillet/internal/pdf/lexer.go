@@ -107,7 +107,7 @@ func (l *lexer) number() (any, error) {
 		c := l.b[l.pos]
 		if c == '.' {
 			real = true
-		} else if !(c >= '0' && c <= '9') && !(c == '-' || c == '+') {
+		} else if (c < '0' || c > '9') && c != '-' && c != '+' {
 			break
 		}
 		l.pos++
@@ -124,7 +124,7 @@ func (l *lexer) number() (any, error) {
 	}
 	v, err := strconv.ParseFloat(s, 64)
 	if err != nil {
-		return 0.0, nil
+		return 0.0, nil //nolint:nilerr // nombre illisible lu comme 0 (tolérance des lecteurs PDF)
 	}
 	return v, nil
 }

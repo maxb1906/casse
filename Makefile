@@ -5,7 +5,7 @@
 SHELL       := /bin/bash
 GO          ?= go
 GOBIN       ?= $(shell $(GO) env GOPATH)/bin
-LINT        ?= $(GOBIN)/golangci-lint
+GOLANGCI    ?= $(GOBIN)/golangci-lint
 VERSION     ?= $(shell git describe --tags --match 'v*' --always --dirty 2>/dev/null | sed 's/^v//' || echo 0.0.0-dev)
 COMMIT      ?= $(shell git rev-parse --short=12 HEAD 2>/dev/null || echo inconnu)
 DATE        ?= $(shell git log -1 --format=%cI 2>/dev/null || echo inconnue)
@@ -27,20 +27,26 @@ all: test lint windows
 
 deps:
 	$(GO) mod download
-	@test -x $(LINT) || GOFLAGS= $(GO) install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest
+	@test -x $(GOLANGCI) || GOFLAGS= $(GO) install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest
 	@command -v wails >/dev/null || GOFLAGS= $(GO) install github.com/wailsapp/wails/v2/cmd/wails@v2.17.1
 	@echo "mingw : inutile (aucun cgo)."
 
+# third_party/ : code amont conservé tel quel (Windows uniquement, non analysé).
+PKGS = $$($(GO) list ./... | grep -v /third_party/)
+
 test:
-	$(GO) test ./...
+	$(GO) test $(PKGS)
 
 vet:
-	$(GO) vet ./...
-	GOOS=windows $(GO) vet ./...
+	$(GO) vet $(PKGS)
+	GOOS=windows $(GO) vet $(PKGS)
+
+# golangci-lint attend des dossiers (relatifs : le chemin du dépôt peut contenir des espaces).
+LINTDIRS = $$($(GO) list -f '{{.Dir}}' ./... | grep -v /third_party/ | sed "s|^$$PWD|.|")
 
 lint:
-	$(LINT) run ./...
-	GOOS=windows $(LINT) run ./...
+	$(GOLANGCI) run $(LINTDIRS)
+	GOOS=windows $(GOLANGCI) run $(LINTDIRS)
 
 # Contrôle « zéro réseau » de Feuillet (cadrage §5.4, CLAUDE.md).
 zeronet:

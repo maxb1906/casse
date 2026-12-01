@@ -52,7 +52,7 @@ func FindTesseract(configured string) (*Tesseract, error) {
 		cands = append(cands, p)
 	}
 	for _, c := range cands {
-		if fi, err := os.Stat(c); err == nil && !fi.IsDir() {
+		if fi, err := os.Stat(c); err == nil && !fi.IsDir() { //nolint:gosec // chemins candidats connus
 			t := &Tesseract{Path: c}
 			if out, err := t.run(context.Background(), "--version"); err == nil {
 				t.Version = strings.TrimSpace(strings.SplitN(string(out), "\n", 2)[0])

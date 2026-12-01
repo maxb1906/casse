@@ -205,11 +205,11 @@ func lzwEarly(b []byte) ([]byte, error) {
 	}
 	for {
 		code := read()
-		switch {
-		case code == 256:
+		switch code {
+		case 256:
 			next, width, prev = 258, 9, nil
 			continue
-		case code == 257:
+		case 257:
 			return out, nil
 		}
 		var entry []byte

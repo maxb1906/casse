@@ -246,7 +246,7 @@ func CleanJPEG(b []byte) ([]byte, error) {
 	}
 	out := []byte{0xFF, 0xD8}
 	for _, s := range segs {
-		keep := !(s.Marker >= 0xE1 && s.Marker <= 0xEF) && s.Marker != 0xFE
+		keep := (s.Marker < 0xE1 || s.Marker > 0xEF) && s.Marker != 0xFE
 		if s.Marker == 0xE2 && bytes.HasPrefix(s.Data, []byte("ICC_PROFILE")) {
 			keep = true
 		}

@@ -67,9 +67,7 @@ func InspectPDF(d *pdf.Document) *PDFReport {
 	}
 	if names, ok := d.Resolve(cat["Names"]).(pdf.Dict); ok {
 		r.JavaScript += len(nameTree(d, names["JavaScript"]))
-		for _, n := range nameTree(d, names["EmbeddedFiles"]) {
-			r.Attachments = append(r.Attachments, n)
-		}
+		r.Attachments = append(r.Attachments, nameTree(d, names["EmbeddedFiles"])...)
 	}
 	if af, ok := d.Resolve(cat["AcroForm"]).(pdf.Dict); ok {
 		var walk func(o pdf.Object, depth int)

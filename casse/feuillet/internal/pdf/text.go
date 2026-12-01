@@ -71,7 +71,6 @@ type textState struct {
 	tc, tw, th, tl, rise float64
 	fontSize             float64
 	font                 *Font
-	fill                 [3]float64
 }
 
 // PageGlyphs renvoie les glyphes positionnés d'une page.
