@@ -31,46 +31,46 @@
 
 **Critère de fin :** un exe Wails « hello » se construit pour Windows depuis la devbox.
 
-- [ ] 0.1 Module Go, arborescence, `.gitignore`, `Makefile` (`deps test lint vet windows release`), `.golangci.yml`
+- [x] 0.1 Module Go, arborescence, `.gitignore`, `Makefile` (`deps test lint vet windows release`), `.golangci.yml`
   - fichiers : `go.mod`, `Makefile`, `.golangci.yml`, `.gitignore`
   - test : `make test lint` passent sur un dépôt vide de code
-- [ ] 0.2 `shared/buildinfo` : version, commit, date injectées par `-ldflags -X`, empreinte SHA-256 de l'exe courant (« À propos »)
+- [x] 0.2 `shared/buildinfo` : version, commit, date injectées par `-ldflags -X`, empreinte SHA-256 de l'exe courant (« À propos »)
   - fichiers : `shared/buildinfo/buildinfo.go`
   - test : `buildinfo_test.go` (valeurs par défaut, calcul d'empreinte d'un fichier)
-- [ ] 0.3 `shared/report` : schéma JSON versionné (`schema_version`), constats (sévérité, code, message i18n, preuve), journal d'actions, rendu HTML autonome, résumé ticket 5–10 lignes, codes de sortie normalisés (0 OK, 1 avertissements, 2 problèmes, 3 erreur d'exécution, 4 usage, 5 droits insuffisants)
+- [x] 0.3 `shared/report` : schéma JSON versionné (`schema_version`), constats (sévérité, code, message i18n, preuve), journal d'actions, rendu HTML autonome, résumé ticket 5–10 lignes, codes de sortie normalisés (0 OK, 1 avertissements, 2 problèmes, 3 erreur d'exécution, 4 usage, 5 droits insuffisants)
   - fichiers : `shared/report/{report,html,ticket,exitcode}.go`, `shared/report/schema/report-v1.schema.json`
   - test : `report_test.go` (aller-retour JSON, validation contre le schéma, HTML échappé, ticket ≤ 10 lignes, code de sortie dérivé des constats)
-- [ ] 0.4 `shared/safety` : `Plan` d'actions → `Simulate` → récapitulatif → `Confirm` (callback GUI/CLI, `--yes` explicite) → exécution → journal horodaté JSONL ; sauvegarde préalable obligatoire déclarable
+- [x] 0.4 `shared/safety` : `Plan` d'actions → `Simulate` → récapitulatif → `Confirm` (callback GUI/CLI, `--yes` explicite) → exécution → journal horodaté JSONL ; sauvegarde préalable obligatoire déclarable
   - fichiers : `shared/safety/safety.go`, `journal.go`
   - test : `safety_test.go` (refus = rien exécuté, simulation sans effet, journal horodaté, échec partiel journalisé)
-- [ ] 0.5 `shared/i18n` : catalogues FR/NL/EN embarqués (JSON), détection de langue (Windows : `GetUserDefaultUILanguage` ; sinon `LANG`), repli EN, interpolation
+- [x] 0.5 `shared/i18n` : catalogues FR/NL/EN embarqués (JSON), détection de langue (Windows : `GetUserDefaultUILanguage` ; sinon `LANG`), repli EN, interpolation
   - fichiers : `shared/i18n/i18n.go`, `shared/i18n/locales/{fr,nl,en}.json`
   - test : `i18n_test.go` + **test de complétude** : toute clé présente dans les 3 langues (y compris catalogues des outils)
-- [ ] 0.6 `shared/uikit` : thème CSS, composants JS (tableaux triables, onglets, badges de sévérité, dialogue de confirmation safety, export JSON/HTML/ticket, sélecteur de langue, « À propos » avec SHA-256), pont `api.call`
+- [x] 0.6 `shared/uikit` : thème CSS, composants JS (tableaux triables, onglets, badges de sévérité, dialogue de confirmation safety, export JSON/HTML/ticket, sélecteur de langue, « À propos » avec SHA-256), pont `api.call`
   - fichiers : `shared/uikit/assets/{casse.css,casse.js}`, `shared/uikit/uikit.go` (FS combiné)
   - test : `uikit_test.go` (assets présents, FS fusionné) + test JS `node --test shared/uikit/assets/casse.test.mjs`
-- [ ] 0.7 `shared/winapi` : enveloppes `x/sys/windows` (registre, SetupAPI, CfgMgr32, DisplayConfig, winspool, services, élévation) derrière interfaces ; implémentations factices `_other.go` pour Linux
+- [~] 0.7 `shared/winapi` : enveloppes `x/sys/windows` (registre, SetupAPI, CfgMgr32, DisplayConfig, winspool, services, élévation) derrière interfaces ; implémentations factices `_other.go` pour Linux
   - fichiers : `shared/winapi/*_windows.go`, `*_other.go`, `winapi.go`
   - test : compilation `GOOS=windows` + tests des parties pures (décodage de structures, `multi-sz`)
-- [ ] 0.8 `shared/eventlog` : requêtes `wevtapi` (EvtQuery/EvtRender XML) derrière interface ; analyseur XML d'événements pur Go
+- [x] 0.8 `shared/eventlog` : requêtes `wevtapi` (EvtQuery/EvtRender XML) derrière interface ; analyseur XML d'événements pur Go
   - fichiers : `shared/eventlog/{eventlog.go,xml.go,wevt_windows.go,wevt_other.go}`
   - test : `xml_test.go` sur des XML d'événements réels (PrintService 307/372, Display 4101, Kernel-PnP)
-- [ ] 0.9 `shared/discovery` : énumération de plages (CIDR, limites), sonde TCP à débit limité, ARP (`GetIpNetTable2`), mDNS/DNS-SD, WS-Discovery, client SNMP v1/v2c/v3 (gosnmp), base OUI
+- [~] 0.9 `shared/discovery` : énumération de plages (CIDR, limites), sonde TCP à débit limité, ARP (`GetIpNetTable2`), mDNS/DNS-SD, WS-Discovery, client SNMP v1/v2c/v3 (gosnmp), base OUI
   - fichiers : `shared/discovery/{targets,tcpprobe,mdns,wsd,snmp,oui,arp_windows,arp_other}.go`
   - test : `targets_test.go`, `mdns_test.go` (paquets encodés/décodés), `wsd_test.go` (ProbeMatches réels), `snmp_test.go` contre l'agent du banc
 - [ ] 0.10 `shared/testbench` : agent SNMP (`.snmprec`), serveur IPP, écouteur 9100, serveur LPD
   - fichiers : `shared/testbench/{snmpagent,ipp,raw9100,lpd}.go`, `testdata/*.snmprec`
   - test : `testbench_test.go`
-- [ ] 0.11 `shared/app` : squelette commun d'un outil (dispatch CLI/GUI, drapeaux communs `--json --html --ticket --lang --yes`, AttachConsole, sortie des rapports, runner Wails)
+- [x] 0.11 `shared/app` : squelette commun d'un outil (dispatch CLI/GUI, drapeaux communs `--json --html --ticket --lang --yes`, AttachConsole, sortie des rapports, runner Wails)
   - fichiers : `shared/app/{app.go,cli.go,console_windows.go,console_other.go,wails.go}`
   - test : `cli_test.go` (analyse des drapeaux, écriture des rapports, code de sortie)
-- [ ] 0.12 Exe « hello » Wails construit pour windows/amd64 et arm64 par `make windows`
+- [x] 0.12 Exe « hello » Wails construit pour windows/amd64 et arm64 par `make windows`
   - fichiers : `casse/console/main.go` (squelette)
   - test : `make windows` produit des PE32+ GUI (vérifié par `tools/pecheck`)
 - [ ] 0.13 CI GitHub Actions : Linux (test, lint, vet, build windows, contrôle zéro réseau) + job `windows-latest` (tests compilés pour Windows)
   - fichiers : `.github/workflows/ci.yml`
   - test : syntaxe validée (`actionlint` si disponible) ; jobs exécutables localement via `make ci`
-- [ ] 0.14 `THIRD_PARTY_LICENSES.md` initial + `tools/licensecheck` (refuse GPL/AGPL dans `go list -deps`)
+- [x] 0.14 `THIRD_PARTY_LICENSES.md` initial + `tools/licensecheck` (refuse GPL/AGPL dans `go list -deps`)
   - test : `make licenses` en CI
 
 ## Phase 1 — Presse
@@ -201,3 +201,7 @@ _(à compléter au fil des phases)_
 ## Journal des sessions
 
 - 2026-11-30 : lecture du cadrage, constats D2, plan initial.
+- 2026-12-01 : phase 0 quasi terminée. Critère de fin atteint (Casse.exe hello amd64+arm64, ressources winres, pecheck OK).
+  Reste en phase 0 : 0.7 winapi (SetupAPI/CfgMgr32/DisplayConfig/winspool à ajouter au fil des outils), 0.9 tests SNMP contre l'agent du banc,
+  0.10 shared/testbench (agent .snmprec, IPP, 9100, LPD), 0.13 CI GitHub Actions, outil zeronet à brancher quand Feuillet existera.
+  Prochaine étape : 0.10 puis phase 1 (Presse).
