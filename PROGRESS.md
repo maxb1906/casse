@@ -5,7 +5,7 @@
 
 ## État courant
 
-- **Phase en cours :** 6 — Durcissement et release (phases 1 à 5 terminées côté code ; validations Windows dans TESTS_WINDOWS.md)
+- **Phase en cours :** v1.0.0 publiée (phases 0 à 6 terminées côté code). Reste : exécuter les vérifications manuelles de `TESTS_WINDOWS.md` sur VM Windows 10/11 (x64 et ARM64) et reporter les résultats ; les cases `[~]` passent à `[x]` après validation.
 - **Dernière mise à jour :** 2026-12-01
 
 ---
@@ -189,11 +189,11 @@
 
 **Critère de fin :** release v1.0.0.
 
-- [ ] 6.1 i18n complète (test de complétude)
-- [ ] 6.2 `DEPLOIEMENT.md` (SmartScreen, Unblock-File, AppLocker/WDAC par hachage, antivirus, matrice des droits)
-- [ ] 6.3 `make release` : builds reproductibles, `SHA256SUMS`, pas d'UPX, étape de signature optionnelle désactivée
-- [ ] 6.4 `THIRD_PARTY_LICENSES.md` final, `TESTS_WINDOWS.md` complet
-- [ ] 6.5 Tag v1.0.0
+- [x] 6.1 i18n complète : catalogues FR/NL/EN complets et formats cohérents (tests `TestLocales` par outil), toutes les clés littérales des 5 interfaces vérifiées (`casse/alltools` : 293 usages)
+- [x] 6.2 `DEPLOIEMENT.md` : intégrité SHA-256, SmartScreen / Unblock-File, AppLocker et WDAC par hachage, antivirus/EDR, matrice des droits, flux réseau, fichiers écrits, CLI/RMM et codes de sortie
+- [x] 6.3 `make release` : builds reproductibles **vérifiés** (deux constructions, cache Go vidé : 10 exe identiques octet pour octet), `SHA256SUMS`, pas d'UPX, `SIGN=1` refusé tant qu'aucun certificat n'est configuré
+- [x] 6.4 `THIRD_PARTY_LICENSES.md` final (modules Go + textes, Go, fork WebView2, LOTL, usb.ids, OUI ; Tesseract non livré), `TESTS_WINDOWS.md` complet (S, P, T, M, C, F)
+- [x] 6.5 Tag v1.0.0
 
 ---
 
@@ -225,6 +225,8 @@
 - Feuillet : le paquet standard `syscall` déclare paresseusement ws2_32/dnsapi/iphlpapi (chaînes présentes dans l'exe) ; aucune fonction réseau n'est appelée, la table d'imports ne contient que kernel32 → vérification Process Monitor TESTS_WINDOWS F14.
 - Console : `launch` démarre l'exe voisin sans attendre ; l'exe doit se trouver dans le même dossier que Casse.exe (pas de recherche ailleurs).
 - Console : le bilan exécute Presse/Trame/Mire en bibliothèque, sans élévation par défaut ; les vérifications réservées à l'administrateur sont signalées par chaque outil.
+- Messages d'erreur techniques internes (analyseur PDF, ASN.1, plages de pages) rédigés en français seulement ; les constats, titres et remédiations sont traduits FR/NL/EN.
+- Feuillet : hôte WebView2 (fenêtre Win32, COM STA, dialogues, dépôt de fichiers) validé par compilation et par l'exécution de la même interface dans Chromium ; exécution réelle → TESTS_WINDOWS F1–F4.
 
 ## Journal des sessions
 
@@ -250,3 +252,5 @@
   Critère de fin atteint (corpus PDF + zéro réseau). Prochaine étape : phase 5 Console.
 - 2026-12-01 (suite) : phase 5 Console : lanceur (version PE, SHA-256), bilan parallèle en dossier d'intervention HTML + JSON,
   ticket 5–10 lignes, CLI `casse bilan --out`, `casse tools`, `casse launch`. UI vérifiée via uipreview. Prochaine étape : phase 6.
+- 2026-12-01 (suite) : phase 6 : test i18n transversal, DEPLOIEMENT.md, licences finales, reproductibilité vérifiée,
+  CI Windows étendue aux 5 exe, garde-fous de l'hôte Feuillet (COM STA, contrôle prêt, taille de page). Tag v1.0.0, `make release`.

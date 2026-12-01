@@ -173,6 +173,8 @@ func messageBox(title, text string) {
 func run(t *app.Tool) error {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
+	// WebView2 exige un thread UI en appartement monothread (STA).
+	_, _, _ = pCoInitializeEx.Call(0, 0x2) // COINIT_APARTMENTTHREADED
 	l := i18n.For(i18n.Detect())
 	if v, err := webviewloader.GetAvailableCoreWebView2BrowserVersionString(""); err != nil || v == "" {
 		msgText := l.T("webview2.missing", strings.ToLower(t.ID)+".exe")
@@ -243,8 +245,10 @@ func run(t *app.Tool) error {
 		}()
 	}
 	h.chrome = c
-	if !c.Embed(hwnd) {
-		return errors.New("WebView2 n'a pas pu être initialisé")
+	if !c.Embed(hwnd) || !c.Ready() {
+		msgText := l.T("webview2.missing", strings.ToLower(t.ID)+".exe")
+		messageBox(l.T(t.TitleKey), msgText)
+		return errors.New(msgText)
 	}
 	_ = c.AllowExternalDrag(false)
 	c.Init("window.__casseHost=true;")

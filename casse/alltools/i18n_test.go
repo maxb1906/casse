@@ -35,8 +35,11 @@ func TestFrontendKeys(t *testing.T) {
 	for _, mk := range tools {
 		tool := mk()
 		fsys := uikit.Merge(tool.Assets)
-		_ = fs.WalkDir(fsys, ".", func(p string, d fs.DirEntry, err error) error {
-			if err != nil || d.IsDir() || !(strings.HasSuffix(p, ".js") || strings.HasSuffix(p, ".html")) {
+		werr := fs.WalkDir(fsys, ".", func(p string, d fs.DirEntry, err error) error {
+			if err != nil {
+				return err
+			}
+			if d.IsDir() || (!strings.HasSuffix(p, ".js") && !strings.HasSuffix(p, ".html")) {
 				return nil
 			}
 			b, _ := fs.ReadFile(fsys, p)
@@ -56,6 +59,9 @@ func TestFrontendKeys(t *testing.T) {
 			}
 			return nil
 		})
+		if werr != nil {
+			t.Fatal(werr)
+		}
 	}
 	if total < 200 {
 		t.Fatalf("seulement %d clés trouvées : extraction cassée ?", total)
