@@ -271,7 +271,7 @@ func crossCheck(l i18n.Localizer, r *Result) []report.Finding {
 				}
 				if diff > 15 || (*s.Level.Percent == 0) != (m.Level == 0) {
 					out = append(out, report.Finding{Code: "presse.mismatch.supply", Severity: report.SevWarning, Subject: subj, Source: "snmp+ipp",
-						Title: l.T("presse.f.mismatch.supply", SupplyLabel(s), *s.Level.Percent, m.Level),
+						Title:  l.T("presse.f.mismatch.supply", SupplyLabel(s), *s.Level.Percent, m.Level),
 						Detail: l.T("presse.f.mismatch.supply.detail"), Evidence: ev("snmp_percent", strconv.Itoa(*s.Level.Percent), "ipp_level", strconv.Itoa(m.Level))})
 				}
 			}
@@ -324,9 +324,9 @@ func containsAny(s string, words []string) bool {
 }
 
 var fwDateRes = []*regexp.Regexp{
-	regexp.MustCompile(`CIDATE (\d{2})/(\d{2})/(\d{4})`),       // HP : MM/JJ/AAAA
-	regexp.MustCompile(`\((\d{2})\.(\d{2})\.(\d{2})\)`),        // Brother : (AA.MM.JJ)
-	regexp.MustCompile(`\b(20\d{2})(\d{2})(\d{2})\b`),          // AAAAMMJJ
+	regexp.MustCompile(`CIDATE (\d{2})/(\d{2})/(\d{4})`),        // HP : MM/JJ/AAAA
+	regexp.MustCompile(`\((\d{2})\.(\d{2})\.(\d{2})\)`),         // Brother : (AA.MM.JJ)
+	regexp.MustCompile(`\b(20\d{2})(\d{2})(\d{2})\b`),           // AAAAMMJJ
 	regexp.MustCompile(`\b(20\d{2})[-/.](\d{2})[-/.](\d{2})\b`), // AAAA-MM-JJ
 }
 

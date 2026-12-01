@@ -23,8 +23,8 @@ type Client struct {
 	HTTP *http.Client
 	// TLS : informations sur le certificat observé (IPPS), renseignées après un appel.
 	CertSubject, CertIssuer, CertSHA256 string
-	CertNotAfter                       time.Time
-	CertSelfSigned                     bool
+	CertNotAfter                        time.Time
+	CertSelfSigned                      bool
 }
 
 // NewClient crée un client. Le certificat IPPS n'est pas vérifié : c'est

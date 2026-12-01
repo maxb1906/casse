@@ -106,4 +106,8 @@ func (s *TestServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 }
 
 // Received renvoie les documents reçus.
-func (s *TestServer) Received() [][]byte { s.mu.Lock(); defer s.mu.Unlock(); return append([][]byte(nil), s.Docs...) }
+func (s *TestServer) Received() [][]byte {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return append([][]byte(nil), s.Docs...)
+}

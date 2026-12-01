@@ -58,8 +58,8 @@ type fixedCounter struct{ oid, name string }
 
 var vendorTables = map[int][]counterTable{
 	367:  {{names: "1.3.6.1.4.1.367.3.2.1.2.19.5.1.5", values: "1.3.6.1.4.1.367.3.2.1.2.19.5.1.9"}}, // ricohEngCounterTable
-	1602: {{values: "1.3.6.1.4.1.1602.1.11.1.3.1.4", label: "Canon"}},                                  // compteurs Canon par code
-	253:  {{values: "1.3.6.1.4.1.253.8.53.13.2.1.6.1.20", label: "Xerox"}},                             // xcmHrDevDetailValueInteger
+	1602: {{values: "1.3.6.1.4.1.1602.1.11.1.3.1.4", label: "Canon"}},                               // compteurs Canon par code
+	253:  {{values: "1.3.6.1.4.1.253.8.53.13.2.1.6.1.20", label: "Xerox"}},                          // xcmHrDevDetailValueInteger
 }
 
 var vendorFixed = map[int][]fixedCounter{

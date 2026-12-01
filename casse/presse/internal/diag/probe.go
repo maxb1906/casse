@@ -56,22 +56,22 @@ type HTTPInfo struct {
 
 // Result est le résultat brut d'une sonde.
 type Result struct {
-	Target     string             `json:"target"`
-	ProbedAt   time.Time          `json:"probed_at"`
-	Ports      []int              `json:"open_ports"`
-	Alive      bool               `json:"alive"`
-	RTTMillis  int64              `json:"rtt_ms"`
-	SNMP       *mib.Printer       `json:"snmp,omitempty"`
-	SNMPConfig string             `json:"snmp_config,omitempty"` // version/communauté qui a répondu (sans secret)
-	SNMPError  string             `json:"snmp_error,omitempty"`
-	SNMPv1     *bool              `json:"snmp_v1,omitempty"`
-	Defaults   []string           `json:"default_communities,omitempty"`
-	IPP        *ipp.PrinterInfo   `json:"ipp,omitempty"`
-	IPPJobs    []ipp.Job          `json:"ipp_jobs,omitempty"`
-	IPPError   string             `json:"ipp_error,omitempty"`
-	PJL        *PJLInfo           `json:"pjl,omitempty"`
-	PJLError   string             `json:"pjl_error,omitempty"`
-	Web        *HTTPInfo          `json:"web,omitempty"`
+	Target     string              `json:"target"`
+	ProbedAt   time.Time           `json:"probed_at"`
+	Ports      []int               `json:"open_ports"`
+	Alive      bool                `json:"alive"`
+	RTTMillis  int64               `json:"rtt_ms"`
+	SNMP       *mib.Printer        `json:"snmp,omitempty"`
+	SNMPConfig string              `json:"snmp_config,omitempty"` // version/communauté qui a répondu (sans secret)
+	SNMPError  string              `json:"snmp_error,omitempty"`
+	SNMPv1     *bool               `json:"snmp_v1,omitempty"`
+	Defaults   []string            `json:"default_communities,omitempty"`
+	IPP        *ipp.PrinterInfo    `json:"ipp,omitempty"`
+	IPPJobs    []ipp.Job           `json:"ipp_jobs,omitempty"`
+	IPPError   string              `json:"ipp_error,omitempty"`
+	PJL        *PJLInfo            `json:"pjl,omitempty"`
+	PJLError   string              `json:"pjl_error,omitempty"`
+	Web        *HTTPInfo           `json:"web,omitempty"`
 	ARP        *discovery.ARPEntry `json:"arp,omitempty"`
 }
 
