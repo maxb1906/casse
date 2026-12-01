@@ -320,6 +320,7 @@
  "presse.spool.driver.noisolation": "Pilote sans isolation : %s",
  "presse.spool.driver.old": "Pilote ancien en service : %s (%d)",
  "presse.spool.driver.old.detail": "Les pilotes de plus de 8 ans sont souvent de type 3 non isolables et incompatibles avec les durcissements PrintNightmare.",
+ "presse.spool.driver.unsigned": "Pilote d'impression non signé : %s",
  "presse.spool.driver.unused": "Pilote installé mais inutilisé : %s",
  "presse.spool.event": "Erreur PrintService %d (%d occurrence(s))",
  "presse.spool.job": "Travail bloqué : « %s » sur %s (%s, depuis %d min)",

@@ -3,6 +3,7 @@
 package spooler
 
 import (
+	"context"
 	"errors"
 	"os"
 	"path/filepath"
@@ -10,6 +11,7 @@ import (
 	"time"
 	"unsafe"
 
+	"github.com/maxb1906/releve/inventory"
 	"github.com/maxb1906/socle/v2/eventlog"
 	"github.com/maxb1906/socle/v2/winapi"
 	"golang.org/x/sys/windows"
@@ -277,8 +279,30 @@ func collectDrivers(s *Snapshot, server string) error {
 			all = append(all, dv)
 		}
 	}
+	enrichDrivers(all)
 	s.Drivers = all
 	return nil
+}
+
+// enrichDrivers complète les pilotes du spouleur avec la collecte de pilotes
+// de Relevé (signature et signataire, Win32_PnPSignedDriver de classe
+// PRINTER) : un seul inventaire de pilotes pour les suites.
+func enrichDrivers(all []Driver) {
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	pnp, _ := inventory.Drivers(ctx, "PRINTER")
+	byName := map[string]inventory.Driver{}
+	for _, d := range pnp {
+		byName[strings.ToLower(d.Name)] = d
+	}
+	for i := range all {
+		if d, ok := byName[strings.ToLower(all[i].Name)]; ok {
+			all[i].Signed, all[i].Signer = d.Signed, d.Signer
+			if all[i].InfPath == "" {
+				all[i].InfPath = d.INF
+			}
+		}
+	}
 }
 
 func formatVersion(v uint64) string {

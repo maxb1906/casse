@@ -3,6 +3,7 @@ module github.com/maxb1906/casse
 go 1.27.4
 
 require (
+	github.com/maxb1906/releve v1.1.0
 	github.com/maxb1906/socle/v2 v2.0.0
 	github.com/tc-hib/winres v0.3.1
 	golang.org/x/image v0.48.0
@@ -19,6 +20,7 @@ require (
 	github.com/gorilla/websocket v1.5.3 // indirect
 	github.com/gosnmp/gosnmp v1.47.0 // indirect
 	github.com/jchv/go-winloader v0.0.0-20210711035445-715c2860da7e // indirect
+	github.com/klauspost/compress v1.20.5 // indirect
 	github.com/labstack/echo/v4 v4.16.1 // indirect
 	github.com/labstack/gommon v0.5.0 // indirect
 	github.com/leaanthony/go-ansi-parser v1.6.1 // indirect
@@ -43,3 +45,5 @@ require (
 )
 
 replace github.com/maxb1906/socle/v2 => ../socle
+
+replace github.com/maxb1906/releve => ../releve

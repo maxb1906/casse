@@ -320,6 +320,7 @@
  "presse.spool.driver.noisolation": "Driver without isolation: %s",
  "presse.spool.driver.old": "Old driver in use: %s (%d)",
  "presse.spool.driver.old.detail": "Drivers older than 8 years are often type 3, not isolatable and incompatible with PrintNightmare hardening.",
+ "presse.spool.driver.unsigned": "Unsigned printer driver: %s",
  "presse.spool.driver.unused": "Driver installed but unused: %s",
  "presse.spool.event": "PrintService error %d (%d occurrence(s))",
  "presse.spool.job": "Stuck job: \"%s\" on %s (%s, for %d min)",

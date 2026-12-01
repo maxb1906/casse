@@ -320,6 +320,7 @@
  "presse.spool.driver.noisolation": "Stuurprogramma zonder isolatie: %s",
  "presse.spool.driver.old": "Oud stuurprogramma in gebruik: %s (%d)",
  "presse.spool.driver.old.detail": "Stuurprogramma's ouder dan 8 jaar zijn vaak type 3, niet isoleerbaar en onverenigbaar met de PrintNightmare-verstrengingen.",
+ "presse.spool.driver.unsigned": "Niet-ondertekend printerstuurprogramma: %s",
  "presse.spool.driver.unused": "Stuurprogramma geïnstalleerd maar ongebruikt: %s",
  "presse.spool.event": "PrintService-fout %d (%d keer)",
  "presse.spool.job": "Geblokkeerde taak: « %s » op %s (%s, sinds %d min)",

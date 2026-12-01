@@ -30,7 +30,8 @@ func snapshot() *Snapshot {
 			{Name: "IP_10.5.5.5", Kind: "tcp", Host: "10.5.5.5"},
 		},
 		Drivers: []Driver{
-			{Name: "HP LaserJet Pro M404-M405 PCL 6 (V3)", Environment: "Windows x64", Provider: "HP", Date: now.AddDate(-2, 0, 0)},
+			{Name: "HP LaserJet Pro M404-M405 PCL 6 (V3)", Environment: "Windows x64", Provider: "HP", Date: now.AddDate(-2, 0, 0), Signed: "true"},
+			{Name: "Kyocera ECOSYS M5526cdw KX", Environment: "Windows x64", Provider: "Kyocera", Date: now.AddDate(-1, 0, 0), Signed: "false"},
 			{Name: "HP Universal Printing PCL 6", Environment: "Windows x64", Provider: "HP", Date: now.AddDate(-1, 0, 0)},
 			{Name: "HP LaserJet 4250 PCL6", Environment: "Windows x64", Provider: "HP", Date: time.Date(2009, 1, 1, 0, 0, 0, 0, time.UTC)},
 			{Name: "Canon iR-ADV C5535 UFR II", Environment: "Windows x64", Provider: "Canon"},
@@ -70,7 +71,7 @@ func TestAnalyze(t *testing.T) {
 		"presse.spool.job.stuck", "presse.spool.orphans", "presse.spool.queue.offline", "presse.spool.queue.copy", "presse.spool.queue.duplicate",
 		"presse.spool.port.wsd", "presse.spool.port.unreachable", "presse.spool.port.orphan", "presse.spool.driver.old",
 		"presse.spool.driver.unused", "presse.spool.oplog.disabled", "presse.spool.event.808", "presse.pol.restrict.off", "presse.pol.nowarning",
-		"presse.pol.remoterpc"} {
+		"presse.pol.remoterpc", "presse.spool.driver.unsigned"} {
 		if _, ok := got[want]; !ok {
 			t.Errorf("manque %s", want)
 		}

@@ -26,6 +26,13 @@ Légende : ☐ à faire · ☑ validé (noter date, version de Windows, build Ca
 | S9 | `pkg/eventlog` : lecture `System` et `Microsoft-Windows-PrintService/Admin` | Événements avec messages localisés | ☐ |
 | S10 | `pkg/i18n` : changer la langue d'affichage Windows en NL | Outils en néerlandais au démarrage | ☐ |
 
+### Recouvrements supprimés (réorganisation)
+
+| # | Vérification | Attendu | OK |
+|---|---|---|---|
+| R1 | `presse.exe spooler` sur un poste avec un pilote d'impression non signé | Constat « Pilote d'impression non signé » (signature lue par la collecte de Relevé, `Win32_PnPSignedDriver`) | ☐ |
+| R2 | Mire : TDR (Display 4101) | Lus par le lecteur commun `socle/eventlog` (comme Loupe) | ☐ |
+
 ### Contrat suite v2 (réorganisation des suites)
 
 | # | Vérification | Attendu | OK |

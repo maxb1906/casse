@@ -172,6 +172,9 @@ func Analyze(l i18n.Localizer, s *Snapshot) []report.Finding {
 		if d.Isolation == "none" && usedDrivers[strings.ToLower(d.Name)] {
 			add("presse.spool.driver.noisolation", report.SevInfo, "presse.spool.driver.noisolation", nil, d.Name)
 		}
+		if d.Signed == "false" && usedDrivers[strings.ToLower(d.Name)] {
+			add("presse.spool.driver.unsigned", report.SevWarning, "presse.spool.driver.unsigned", map[string]string{"provider": d.Provider, "source": "releve"}, d.Name)
+		}
 	}
 	// Pilotes en double : même famille constructeur/modèle avec plusieurs variantes utilisées.
 	fam := map[string][]string{}

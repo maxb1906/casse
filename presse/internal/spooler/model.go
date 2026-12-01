@@ -61,6 +61,10 @@ type Driver struct {
 	InfPath     string    `json:"inf_path,omitempty"`
 	Path        string    `json:"path,omitempty"`
 	Isolation   string    `json:"isolation,omitempty"` // shared, isolated, none (si connu)
+	// Signature (collecte de pilotes de Relevé : Win32_PnPSignedDriver) :
+	// "true", "false" ou "" si inconnue ; Signer : signataire.
+	Signed string `json:"signed,omitempty"`
+	Signer string `json:"signer,omitempty"`
 }
 
 // Component est un moniteur de ports ou un processeur d'impression.
