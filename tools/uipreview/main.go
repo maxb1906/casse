@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"suites/casse/console"
+	"suites/casse/mire"
 	"suites/casse/presse"
 	"suites/casse/trame"
 	"suites/shared/app"
@@ -26,6 +27,7 @@ import (
 
 var tools = map[string]func() *app.Tool{
 	"presse":  presse.Tool,
+	"mire":    mire.Tool,
 	"trame":   trame.Tool,
 	"console": console.Tool,
 }

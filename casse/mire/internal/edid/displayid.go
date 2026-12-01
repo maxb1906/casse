@@ -27,8 +27,8 @@ func (e *EDID) parseDisplayID(b []byte) {
 			break
 		}
 		p := s[i+3 : i+3+l]
-		switch {
-		case tag == 0x03 || tag == 0x22: // timings détaillés type I (1.x) / VII (2.0)
+		switch tag {
+		case 0x03, 0x22: // timings détaillés type I (1.x) / VII (2.0)
 			unitKHz := 10
 			if tag == 0x22 {
 				unitKHz = 1
@@ -47,7 +47,7 @@ func (e *EDID) parseDisplayID(b []byte) {
 				}
 				e.Timings = append(e.Timings, tm)
 			}
-		case tag == 0x12 || tag == 0x28: // topologie en tuiles
+		case 0x12, 0x28: // topologie en tuiles
 			if len(p) >= 3 {
 				d.Tiled = true
 				d.TilesH = int(p[1]>>4) + 1 + int(p[3]>>6&3)<<4

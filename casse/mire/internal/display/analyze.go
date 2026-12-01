@@ -72,7 +72,8 @@ func Analyze(l i18n.Localizer, s *State) []report.Finding {
 			}
 			if nat, ok := e.Native(); ok && nat.HActive > 0 {
 				ev["native"] = fmt.Sprintf("%dx%d", nat.HActive, nat.VActive)
-				if (m.Width != nat.HActive || m.Height != nat.VActive) && !(m.Rotation%180 != 0 && m.Width == nat.VActive && m.Height == nat.HActive) {
+				rotatedNative := m.Rotation%180 != 0 && m.Width == nat.VActive && m.Height == nat.HActive
+				if (m.Width != nat.HActive || m.Height != nat.VActive) && !rotatedNative {
 					add(m, "mire.res.nonnative", report.SevProblem, "mire.res.nonnative", ev, m.Width, m.Height, nat.HActive, nat.VActive)
 				} else {
 					max := e.MaxRefreshAt(nat.HActive, nat.VActive)
