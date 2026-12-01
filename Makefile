@@ -1,4 +1,4 @@
-# Makefile — suites (Casse). Compilation croisée depuis Linux (ARM64 ou x86_64)
+# Makefile — suite Casse. Compilation croisée depuis Linux (ARM64 ou x86_64)
 # vers Windows, sans cgo. Builds reproductibles : -trimpath, -buildvcs=false,
 # buildid vide, date = date du dernier commit.
 
@@ -11,15 +11,16 @@ COMMIT      ?= $(shell git rev-parse --short=12 HEAD 2>/dev/null || echo inconnu
 DATE        ?= $(shell git log -1 --format=%cI 2>/dev/null || echo inconnue)
 ARCHS       ?= amd64 arm64
 DIST        ?= dist
-SIGN        ?= 0   # étape de signature : désactivée (voir DEPLOIEMENT.md)
+SIGN        ?= 0   # étape de signature : désactivée (voir docs/DEPLOIEMENT.md)
 
-PKG_BI      := suites/shared/buildinfo
+PKG_BI      := github.com/maxb1906/casse/pkg/buildinfo
 LDFLAGS     := -s -w -buildid= -X $(PKG_BI).Version=$(VERSION) -X $(PKG_BI).Commit=$(COMMIT) -X $(PKG_BI).Date=$(DATE)
 GOBUILD     := CGO_ENABLED=0 GOOS=windows $(GO) build -trimpath -buildvcs=false
 
-# outil:Nom.exe:tags
-TOOLS := console:Casse:desktop,production presse:Presse:desktop,production trame:Trame:desktop,production \
-         mire:Mire:desktop,production feuillet:Feuillet:
+# Disposition livrée (comme Établi et Géomètre) : casse.exe à la racine,
+# les outils dans outils\.  dossier:cible (relative à windows-<arch>):tags
+TOOLS := console:casse:desktop,production presse:outils/presse:desktop,production \
+         trame:outils/trame:desktop,production mire:outils/mire:desktop,production feuillet:outils/feuillet:
 
 .PHONY: all deps test lint vet windows release clean zeronet licenses ci winres
 
@@ -60,22 +61,24 @@ winres:
 
 windows: winres
 	@set -e; for arch in $(ARCHS); do \
-	  mkdir -p $(DIST)/windows-$$arch; \
+	  mkdir -p $(DIST)/windows-$$arch/outils; \
 	  for t in $(TOOLS); do IFS=: read -r pkg name tags <<< "$$t"; \
-	    if [ -d casse/$$pkg/cmd ]; then \
+	    if [ -d $$pkg/cmd ]; then \
 	      echo "→ $$name.exe ($$arch)"; \
 	      GOARCH=$$arch $(GOBUILD) -tags "$$tags" -ldflags "$(LDFLAGS) -H windowsgui" \
-	        -o $(DIST)/windows-$$arch/$$name.exe ./casse/$$pkg/cmd/*/ ; \
+	        -o $(DIST)/windows-$$arch/$$name.exe ./$$pkg/cmd/*/ ; \
 	    fi; \
 	  done; \
 	done
-	$(GO) run ./tools/pecheck $(DIST)/windows-*/*.exe
+	$(GO) run ./tools/pecheck $(DIST)/windows-*/*.exe $(DIST)/windows-*/outils/*.exe
 
 release: clean test vet zeronet licenses windows
 	@set -e; cd $(DIST); for arch in $(ARCHS); do \
-	  cp ../DEPLOIEMENT.md ../THIRD_PARTY_LICENSES.md windows-$$arch/ 2>/dev/null || true; done; \
-	  find . -name '*.exe' -o -name '*.md' | LC_ALL=C sort | xargs sha256sum > SHA256SUMS
-	@if [ "$(SIGN)" = "1" ]; then echo "signature : non configurée (voir DEPLOIEMENT.md)"; exit 1; fi
+	  cp ../LICENSE windows-$$arch/LICENSE.txt; \
+	  cp ../docs/DEPLOIEMENT.md ../THIRD_PARTY_LICENSES.md windows-$$arch/; done; \
+	  find . -name '*.exe' -o -name '*.md' -o -name '*.txt' | LC_ALL=C sort | xargs sha256sum > SHA256SUMS
+	@if [ "$(SIGN)" = "1" ]; then echo "signature : non configurée (voir docs/DEPLOIEMENT.md)"; exit 1; fi
+	$(GO) run ./tools/pack -dist $(DIST) -version $(VERSION)
 	@cat $(DIST)/SHA256SUMS
 
 ci: vet test lint zeronet licenses windows

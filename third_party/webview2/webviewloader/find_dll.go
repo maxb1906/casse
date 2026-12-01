@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"runtime"
 
-	"suites/shared/winlite/registry"
+	"github.com/maxb1906/casse/pkg/winlite/registry"
 )
 
 var (

@@ -6,7 +6,7 @@ import (
 	"syscall"
 	"unsafe"
 
-	windows "suites/shared/winlite"
+	windows "github.com/maxb1906/casse/pkg/winlite"
 )
 
 // IUnknownFromPointer cast a generic pointer into a IUnknownImpl pointer

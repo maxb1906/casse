@@ -3,7 +3,7 @@
 package combridge
 
 import (
-	windows "suites/shared/winlite"
+	windows "github.com/maxb1906/casse/pkg/winlite"
 )
 
 const iUnknownGUID = "{00000000-0000-0000-C000-000000000046}"

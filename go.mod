@@ -1,4 +1,4 @@
-module suites
+module github.com/maxb1906/casse
 
 go 1.27.4
 

@@ -1,6 +1,6 @@
 package edge
 
-import "suites/third_party/webview2/webviewloader"
+import "github.com/maxb1906/casse/third_party/webview2/webviewloader"
 
 type Capability string
 

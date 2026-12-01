@@ -17,13 +17,13 @@ import (
 	"sync"
 	"time"
 
-	"suites/casse/console"
-	"suites/casse/feuillet"
-	"suites/casse/mire"
-	"suites/casse/presse"
-	"suites/casse/trame"
-	"suites/shared/app"
-	"suites/shared/uikit"
+	"github.com/maxb1906/casse/console"
+	"github.com/maxb1906/casse/feuillet"
+	"github.com/maxb1906/casse/mire"
+	"github.com/maxb1906/casse/pkg/app"
+	"github.com/maxb1906/casse/pkg/uikit"
+	"github.com/maxb1906/casse/presse"
+	"github.com/maxb1906/casse/trame"
 )
 
 var tools = map[string]func() *app.Tool{

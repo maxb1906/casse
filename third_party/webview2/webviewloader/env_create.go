@@ -9,8 +9,8 @@ import (
 	"syscall"
 	"unsafe"
 
-	"suites/third_party/webview2/pkg/combridge"
-	windows "suites/shared/winlite"
+	"github.com/maxb1906/casse/third_party/webview2/pkg/combridge"
+	windows "github.com/maxb1906/casse/pkg/winlite"
 )
 
 func init() {

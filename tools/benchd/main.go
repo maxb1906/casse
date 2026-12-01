@@ -1,7 +1,7 @@
 // Commande benchd lance le banc de test (agent SNMP, serveur IPP, écouteur
 // 9100) sur des ports fixes, pour les essais manuels et les captures d'UI.
 //
-//	go run ./tools/benchd -snmprec shared/testbench/testdata/kyocera-m5526.snmprec
+//	go run ./tools/benchd -snmprec pkg/testbench/testdata/kyocera-m5526.snmprec
 package main
 
 import (
@@ -13,12 +13,12 @@ import (
 	"os/signal"
 	"time"
 
-	"suites/casse/presse/benchkit"
-	"suites/shared/testbench"
+	"github.com/maxb1906/casse/pkg/testbench"
+	"github.com/maxb1906/casse/presse/benchkit"
 )
 
 func main() {
-	rec := flag.String("snmprec", "shared/testbench/testdata/hp-m404.snmprec", "enregistrement SNMP")
+	rec := flag.String("snmprec", "pkg/testbench/testdata/hp-m404.snmprec", "enregistrement SNMP")
 	snmpAddr := flag.String("snmp", "127.0.0.1:16161", "")
 	ippAddr := flag.String("ipp", "127.0.0.1:16631", "")
 	rawAddr := flag.String("raw", "127.0.0.1:19100", "")

@@ -5,7 +5,7 @@ package webviewloader
 import (
 	"path/filepath"
 
-	"suites/shared/winlite/registry"
+	"github.com/maxb1906/casse/pkg/winlite/registry"
 )
 
 const (

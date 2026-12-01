@@ -4,7 +4,7 @@ import (
 	"unsafe"
 	"math"
 
-	windows "suites/shared/winlite"
+	windows "github.com/maxb1906/casse/pkg/winlite"
 )
 
 // ICoreWebView2Cookie vtable

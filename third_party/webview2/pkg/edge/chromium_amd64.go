@@ -4,7 +4,7 @@
 package edge
 
 import (
-	"suites/third_party/webview2/internal/w32"
+	"github.com/maxb1906/casse/third_party/webview2/internal/w32"
 )
 
 func (e *Chromium) SetSize(bounds w32.Rect) {

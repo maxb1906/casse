@@ -8,7 +8,7 @@ import (
 	"unicode/utf16"
 	"unsafe"
 
-	windows "suites/shared/winlite"
+	windows "github.com/maxb1906/casse/pkg/winlite"
 )
 
 var (

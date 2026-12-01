@@ -3,7 +3,7 @@
 package webview2
 
 import (
-	windows "suites/shared/winlite"
+	windows "github.com/maxb1906/casse/pkg/winlite"
 	"io"
 	"syscall"
 	"unsafe"

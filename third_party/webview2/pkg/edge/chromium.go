@@ -16,9 +16,9 @@ import (
 	"time"
 	"unsafe"
 
-	"suites/third_party/webview2/internal/w32"
-	"suites/third_party/webview2/webviewloader"
-	windows "suites/shared/winlite"
+	"github.com/maxb1906/casse/third_party/webview2/internal/w32"
+	"github.com/maxb1906/casse/third_party/webview2/webviewloader"
+	windows "github.com/maxb1906/casse/pkg/winlite"
 )
 
 type Rect = w32.Rect

@@ -49,11 +49,11 @@ jobs:
         run: |
           go run ./tools/winres -version 0.0.0
           foreach ($t in "console/cmd/casse","presse/cmd/presse","trame/cmd/trame","mire/cmd/mire") {
-            go build -tags desktop,production -o ("bin/" + (Split-Path $t -Leaf) + ".exe") ./casse/$t
+            go build -tags desktop,production -o ("bin/" + (Split-Path $t -Leaf) + ".exe") ./$t
           }
-          go build -o bin/feuillet.exe ./casse/feuillet/cmd/feuillet
+          go build -o bin/feuillet.exe ./feuillet/cmd/feuillet
           foreach ($e in Get-ChildItem bin/*.exe) { & $e.FullName --version; if ($LASTEXITCODE -ne 0) { exit 1 } }
           ./bin/mire.exe screens --json - | Out-Null
           if ($LASTEXITCODE -gt 2) { exit 1 }
-          ./bin/feuillet.exe info casse/feuillet/internal/testdata/simple.pdf
+          ./bin/feuillet.exe info feuillet/internal/testdata/simple.pdf
           if ($LASTEXITCODE -gt 2) { exit 1 }

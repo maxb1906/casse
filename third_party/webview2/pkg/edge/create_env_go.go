@@ -5,7 +5,7 @@ package edge
 import (
 	"unsafe"
 
-	"suites/third_party/webview2/webviewloader"
+	"github.com/maxb1906/casse/third_party/webview2/webviewloader"
 )
 
 func createCoreWebView2EnvironmentWithOptions(browserExecutableFolder, userDataFolder string, environmentCompletedHandle *iCoreWebView2CreateCoreWebView2EnvironmentCompletedHandler, additionalBrowserArgs string) error {

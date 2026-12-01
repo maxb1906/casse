@@ -1,0 +1,21 @@
+# Décisions
+
+Choix d'architecture faits pendant le développement (le cadrage `docs/cadrage/Structure projet.md` fait foi pour le reste).
+Les chemins des décisions D1 à D12 sont ceux de l'époque ; voir D13 pour l'arborescence actuelle.
+
+| # | Décision | Raison |
+|---|---|---|
+| D1 | Un seul module Go `suites` à la racine du dépôt : `shared/`, `casse/`, `third_party/`, `tools/` | monorepo commun Géomètre/Établi/Casse (cadrage §0.6, §4) ; un seul `go.mod` simplifie la CI |
+| D2 | **Feuillet n'utilise ni Wails, ni pdfcpu, ni `crypto/x509`** | constaté le 2026-11-30 : `wails/v2` importe `net/http` (serveur d'assets), `pdfcpu/pkg/pdfcpu/model` importe `crypto/x509` qui importe `net`, `pdfcpu/sign` importe `net/http`. Incompatible avec le test « zéro réseau » obligatoire. |
+| D3 | Feuillet : moteur PDF maison (`casse/feuillet/internal/pdf`), analyseur X.509/CMS maison (`casse/feuillet/internal/pki`, sur `encoding/asn1` + `crypto/rsa|ecdsa`), GUI sur un **fork allégé de `go-webview2/pkg/edge`** (MIT) dans `third_party/webview2` sans le fichier qui importe `net/http` | seule façon de tenir la promesse D2 avec une GUI WebView2 |
+| D4 | Presse, Trame, Mire, Console : **Wails v2**, construits par `go build -tags desktop,production` (pas de `wails build`, pas de npm) | builds reproductibles, compilation croisée depuis Linux ARM64 vérifiée (amd64 + arm64, `CGO_ENABLED=0`) |
+| D5 | Frontends en HTML/CSS/JS sans étape de build, kit commun embarqué (`shared/uikit/assets`) ; pont unique `Call(méthode, json)` identique sous Wails et sous l'hôte Feuillet | même code front pour les 5 exe |
+| D6 | Exe en sous-système GUI ; en mode CLI, `AttachConsole(ATTACH_PARENT_PROCESS)` pour écrire dans la console appelante | un seul exe par outil |
+| D7 | Bancs de test **en Go natif** dans `shared/testbench` : agent SNMP lisant le format `.snmprec` de snmpsim, serveur IPP, écouteur 9100, serveur LPD, port série virtuel ; intégration optionnelle avec les vrais snmpsim/ippeveprinter via tag `integration` | `make test` reproductible sans dépendances système |
+| D8 | SNMP via `gosnmp` (BSD-2) ; mDNS via `golang.org/x/net/dns/dnsmessage` (BSD-3) ; IPP, PJL, LPD, WS-Discovery maison | licences autorisées, moins de code |
+| D9 | `usb.ids` embarqué sous la branche **BSD-3-Clause** de sa double licence | GPL interdite dans le binaire |
+| D11 | Feuillet sous Windows : `shared/winlite` (sous-ensemble de l'API Windows sur `syscall` seul) remplace `golang.org/x/sys/windows` dans l'arbre de Feuillet (`winapi`, `i18n`, `app`, fork WebView2) ; `shared/report` produit son HTML sans `html/template` | `x/sys/windows` importe `net` (types_windows.go) et `html/template` importe `net/url` : interdits par le contrôle zéro réseau |
+| D12 | Feuillet ne modifie ni n'écrase jamais un fichier : sorties toujours nouvelles (`O_CREATE|O_EXCL`), sortie = source refusée, nom libre « nom - suffixe (2).pdf » ; la copie d'un PDF protégé reste protégée par le même mot de passe | CLAUDE.md « Ne jamais écraser un fichier source » ; éviter de produire par mégarde une copie en clair |
+| D10 | Interface : nom de dossier `shared/uikit` (le cadrage dit `ui-kit` ; le tiret est évité pour que nom de dossier = nom de paquet Go) | convention Go |
+| D13 | Arborescence alignée sur la suite Établi (2026-12-01, demande du propriétaire) : module `github.com/maxb1906/casse` ; un dossier par outil à la racine (`console/`, `presse/`, `trame/`, `mire/`, `feuillet/`) ; code commun dans `pkg/` (ex-`shared/`) ; tests transversaux dans `internal/alltools` ; docs dans `docs/` (`AVANCEMENT.md`, `DECISIONS.md`, `RECETTE.md`, `DEPLOIEMENT.md`, `cadrage/`) ; exe en minuscules, disposition livrée `casse.exe` + `outils\` | cohérence entre suites. Écart assumé avec Établi : chaque outil reste un paquet importable avec `cmd/<outil>/main.go` (comme Géomètre), car la console exécute Presse, Trame et Mire en interne pour le bilan. La console trouve aussi les outils posés à plat à côté d'elle (disposition de la v1.0.x) |
+| D14 | Licence du code de la suite : **GPL-3.0** (comme Établi) | choix du propriétaire. Les dépendances embarquées restent MIT/BSD/Apache-2.0/ISC/MPL-2.0, toutes compatibles avec la GPL-3.0 ; l'interdiction « pas de GPL/AGPL » de `CLAUDE.md` vise les **dépendances tierces** (contrôle `make licenses`) |

@@ -10,9 +10,9 @@ import (
 	"syscall"
 	"unsafe"
 
-	"suites/third_party/webview2/internal/w32"
+	"github.com/maxb1906/casse/third_party/webview2/internal/w32"
 
-	windows "suites/shared/winlite"
+	windows "github.com/maxb1906/casse/pkg/winlite"
 )
 
 func init() {

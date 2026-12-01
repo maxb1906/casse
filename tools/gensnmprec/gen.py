@@ -6,7 +6,7 @@ RFC 3805 Printer-MIB). Les valeurs sont inventées mais plausibles ; les
 cas pièges (valeurs spéciales -2/-3, bourrage, porte ouverte, consommable
 non d'origine) sont volontairement présents. À remplacer/compléter par de
 vrais enregistrements snmpsim (snmprec) dès qu'ils sont disponibles.
-Usage : python3 tools/gensnmprec/gen.py shared/testbench/testdata
+Usage : python3 tools/gensnmprec/gen.py pkg/testbench/testdata
 """
 import sys, os
 

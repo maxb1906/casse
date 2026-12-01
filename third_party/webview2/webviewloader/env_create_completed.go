@@ -3,7 +3,7 @@
 package webviewloader
 
 import (
-	"suites/third_party/webview2/pkg/combridge"
+	"github.com/maxb1906/casse/third_party/webview2/pkg/combridge"
 )
 
 // HRESULT

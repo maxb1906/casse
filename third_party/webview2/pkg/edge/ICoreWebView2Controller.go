@@ -6,8 +6,8 @@ import (
 	"math"
 	"unsafe"
 
-	"suites/third_party/webview2/internal/w32"
-	windows "suites/shared/winlite"
+	"github.com/maxb1906/casse/third_party/webview2/internal/w32"
+	windows "github.com/maxb1906/casse/pkg/winlite"
 )
 
 type _ICoreWebView2ControllerVtbl struct {
