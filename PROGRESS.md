@@ -5,8 +5,8 @@
 
 ## État courant
 
-- **Phase en cours :** 4 — Feuillet (phases 1 Presse, 2 Trame, 3 Mire terminées côté code ; validations Windows dans TESTS_WINDOWS.md)
-- **Dernière mise à jour :** 2026-11-30
+- **Phase en cours :** 5 — Console Casse (phases 1 Presse, 2 Trame, 3 Mire, 4 Feuillet terminées côté code ; validations Windows dans TESTS_WINDOWS.md)
+- **Dernière mise à jour :** 2026-12-01
 
 ---
 
@@ -23,6 +23,8 @@
 | D7 | Bancs de test **en Go natif** dans `shared/testbench` : agent SNMP lisant le format `.snmprec` de snmpsim, serveur IPP, écouteur 9100, serveur LPD, port série virtuel ; intégration optionnelle avec les vrais snmpsim/ippeveprinter via tag `integration` | `make test` reproductible sans dépendances système |
 | D8 | SNMP via `gosnmp` (BSD-2) ; mDNS via `golang.org/x/net/dns/dnsmessage` (BSD-3) ; IPP, PJL, LPD, WS-Discovery maison | licences autorisées, moins de code |
 | D9 | `usb.ids` embarqué sous la branche **BSD-3-Clause** de sa double licence | GPL interdite dans le binaire |
+| D11 | Feuillet sous Windows : `shared/winlite` (sous-ensemble de l'API Windows sur `syscall` seul) remplace `golang.org/x/sys/windows` dans l'arbre de Feuillet (`winapi`, `i18n`, `app`, fork WebView2) ; `shared/report` produit son HTML sans `html/template` | `x/sys/windows` importe `net` (types_windows.go) et `html/template` importe `net/url` : interdits par le contrôle zéro réseau |
+| D12 | Feuillet ne modifie ni n'écrase jamais un fichier : sorties toujours nouvelles (`O_CREATE|O_EXCL`), sortie = source refusée, nom libre « nom - suffixe (2).pdf » ; la copie d'un PDF protégé reste protégée par le même mot de passe | CLAUDE.md « Ne jamais écraser un fichier source » ; éviter de produire par mégarde une copie en clair |
 | D10 | Interface : nom de dossier `shared/uikit` (le cadrage dit `ui-kit` ; le tiret est évité pour que nom de dossier = nom de paquet Go) | convention Go |
 
 ---
@@ -158,20 +160,21 @@
 
 **Critère de fin :** tests sur corpus PDF, contrôle « zéro réseau » en CI.
 
-- [ ] 4.1 Moteur PDF : lexer, objets, xref table + xref stream + object streams, réparation xref, écriture complète
-- [ ] 4.2 Fusion, découpe, extraction, réordonnancement, rotation
-- [ ] 4.3 Images → PDF (JPEG direct, PNG/GIF/BMP/TIFF → Flate)
-- [ ] 4.4 Chiffrement/déchiffrement RC4-40/128, AES-128, AES-256 (R6)
-- [ ] 4.5 Filigrane texte
-- [ ] 4.6 Extraction de texte (encodages standard, ToUnicode) + recherche dans un lot
-- [ ] 4.7 Métadonnées : lecture/nettoyage Info/XMP ; EXIF/GPS JPEG/PNG ; Office `docProps`, commentaires, révisions, feuilles masquées ; rapport « avant envoi » dossier
-- [ ] 4.8 Images : compression, redimensionnement, conversion ; sous-échantillonnage des images d'un PDF
-- [ ] 4.9 Signatures : CMS/PAdES, ByteRange, chaîne (racines eID embarquées), horodatage RFC 3161 ; « révocation non vérifiée » ; liste de confiance eIDAS embarquée + statut qualifié
-- [ ] 4.10 Caviardage réel (suppression des glyphes, images recouvertes, métadonnées)
-- [ ] 4.11 PDF/A-2b (OutputIntent sRGB, XMP, vérifications)
-- [ ] 4.12 OCR via Tesseract module facultatif (exe externe), Feuillet restant sans réseau
-- [ ] 4.13 Hôte GUI WebView2 sans réseau, CLI `feuillet merge a.pdf b.pdf -o c.pdf`, lot, glisser-déposer
-- [ ] 4.14 Test CI « zéro réseau » (`go list -deps` sans `net`, `net/http`) + test « jamais d'écrasement »
+- [x] 4.1 Moteur PDF : lexer, objets, xref table + xref stream + object streams, réparation xref, écriture complète
+  — `casse/feuillet/internal/pdf` ; test : `go test ./casse/feuillet/internal/pdf` (corpus `internal/testdata`, sorties validées par qpdf si `CASSE_PDF_VERIFY`)
+- [x] 4.2 Fusion, découpe, extraction, réordonnancement, rotation — `internal/ops/ops.go` ; test : `TestMergeExtractRotateSplit`
+- [x] 4.3 Images → PDF (JPEG direct, PNG/GIF/BMP/TIFF → Flate, orientation EXIF) — `internal/ops/images.go` ; test : `TestImagesToPDF` (GUI/CLI : JPEG et PNG proposés)
+- [x] 4.4 Chiffrement/déchiffrement RC4-40/128, AES-128, AES-256 (R6) — `internal/pdf/crypt.go` ; test : corpus chiffré + écriture vérifiée par qpdf
+- [x] 4.5 Filigrane texte — `internal/ops/watermark.go` ; test : `TestWatermark`
+- [x] 4.6 Extraction de texte (encodages standard, ToUnicode) + recherche dans un lot — `internal/pdf/{font,text}.go`, `analyze.go` ; test : `text_test.go`, `TestReadOnlyCommands`
+- [x] 4.7 Métadonnées : Info/XMP, EXIF/GPS JPEG/PNG, Office (docProps, commentaires, révisions, feuilles masquées, macros), rapport « avant envoi » dossier — `internal/meta` ; test : `go test ./casse/feuillet/internal/meta`
+- [x] 4.8 Images : compression, redimensionnement ; sous-échantillonnage des images d'un PDF — `internal/ops/compress.go` ; test : `TestCompress`
+- [x] 4.9 Signatures : CMS/PAdES, ByteRange, chaîne, horodatage RFC 3161, niveau eIDAS, liste de confiance UE embarquée (3 817 services, dont les AC belges de la liste BE) ; « révocation non vérifiée » affiché — `internal/{pki,trust,sigcheck}` ; test : `go test ./casse/feuillet/internal/sigcheck`
+- [x] 4.10 Caviardage réel : glyphes supprimés du flux (positions conservées par décalages TJ), images/formulaires/annotations touchés retirés, métadonnées et révisions supprimées, vérification par réextraction — `internal/redact` ; test : `TestRedactRRN`
+- [x] 4.11 PDF/A-2b « au mieux » : profil sRGB maison (validé par littleCMS), OutputIntent, XMP pdfaid, nettoyage ; non-conformités restantes listées (polices non incorporées, CMJN) — `internal/ops/{icc,pdfa}.go` ; test : `TestPDFA`, `TestICC`
+- [x] 4.12 OCR via Tesseract externe facultatif (jamais téléchargé) : couche de texte invisible, image intacte — `internal/ops/ocr.go` ; test : `TestOCRWithFakeTesseract` (faux tesseract) ; réel → TESTS_WINDOWS F12
+- [~] 4.13 Hôte GUI WebView2 sans réseau (`shared/app/edgegui`, fork `third_party/webview2`, page injectée par NavigateToString, dialogues Win32, WM_DROPFILES), CLI 18 commandes, lot, i18n — `casse/feuillet/*.go`, `frontend/` ; test : `go test ./casse/feuillet` + UI vérifiée dans Chromium via `tools/uipreview -tool feuillet` ; hôte Windows → TESTS_WINDOWS F1–F4
+- [x] 4.14 Contrôle « zéro réseau » (`make zeronet`, CI) sur Feuillet + `shared/app/edgegui` + `winlite` + fork WebView2, windows/linux × amd64/arm64 ; tests « jamais d'écrasement » (`TestOpsNeverTouchSources`, `TestRefusals`). Exe vérifié : table d'imports PE = `kernel32.dll` seul
 
 ## Phase 5 — Console Casse
 
@@ -214,6 +217,13 @@
 - Mire : AMD FreeSync (VSDB 00-00-1A) non décodé ; DisplayID : timings détaillés et tuiles uniquement.
 - Mire : collecte Windows (QueryDisplayConfig, DPI, couleur avancée, apps DPI, TDR) validée par compilation → TESTS_WINDOWS.md M1–M14.
 
+- Feuillet : révocation des certificats (CRL/OCSP) jamais vérifiée (hors ligne par conception) ; liste de confiance UE figée à la date de génération (affichée).
+- Feuillet : caviardage limité au texte réel ; le texte inclus dans une image n'est pas détecté (limite affichée, l'image touchée par une zone est retirée entièrement).
+- Feuillet : PDF/A-2b « au mieux », non validé par veraPDF ; polices non incorporées et CMJN signalés, non corrigés.
+- Feuillet : OCR testé avec un faux tesseract (format TSV réel) ; validation avec Tesseract 5 réel → TESTS_WINDOWS F12.
+- Feuillet : glisser-déposer reçu via WM_DROPFILES sur la fenêtre hôte ; le contrôle WebView2 peut intercepter le dépôt sur la zone de page (bouton « Ajouter des fichiers… » toujours disponible) → TESTS_WINDOWS F3.
+- Feuillet : le paquet standard `syscall` déclare paresseusement ws2_32/dnsapi/iphlpapi (chaînes présentes dans l'exe) ; aucune fonction réseau n'est appelée, la table d'imports ne contient que kernel32 → vérification Process Monitor TESTS_WINDOWS F14.
+
 ## Journal des sessions
 
 - 2026-11-30 : lecture du cadrage, constats D2, plan initial.
@@ -232,3 +242,7 @@
 - 2026-12-01 (suite) : phase 3 Mire : décodeur EDID/CTA-861/DisplayID validé sur 149 EDID réels (corpus linuxhw CC-BY-4.0)
   contre edid-decode (~2 300 vérifications, 0 écart), constats d'affichage, collecte Windows, OPM/HDCP, TDR, mires plein écran
   (mesure de fréquence réelle), décodage EDID hors ligne. Critère de fin atteint.
+- 2026-12-01 (suite) : phase 4 Feuillet : moteur PDF maison (lecture/écriture/chiffrement), opérations, métadonnées, signatures
+  (X.509/CMS maison, liste UE), caviardage vérifié, PDF/A-2b, OCR Tesseract facultatif, outil complet CLI + GUI. Hôte GUI sans réseau :
+  fork WebView2 + `shared/winlite` (D11). Rapport HTML réécrit sans html/template. `make test`/`lint`/`vet`/`zeronet`/`windows` OK.
+  Critère de fin atteint (corpus PDF + zéro réseau). Prochaine étape : phase 5 Console.
