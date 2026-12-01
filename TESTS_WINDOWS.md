@@ -130,7 +130,7 @@ Matériel utile : VM Windows 10 et 11 **sans réseau** (carte désactivée), Pro
 
 | # | Vérification | Attendu | État |
 |---|---|---|---|
-| F1 | Lancer Feuillet.exe (double-clic) sur Windows 10 et 11 | Fenêtre WebView2, badge « Hors ligne », langue du système (FR/NL/EN), changement de langue y compris le titre | ☐ |
+| F1 | Lancer Feuillet.exe (double-clic) sur Windows 10 et 11 | Fenêtre WebView2, badge « Hors ligne », langue du système (FR/NL/EN), changement de langue y compris le titre. **1er essai (2026-12-01) : fenêtre blanche** → correctif hôte, à revérifier. Si l'interface reste vide : relancer avec `set CASSE_DEVTOOLS=1` puis `Feuillet.exe`, ouvrir F12 → Console et relever l'erreur ; un message « pas de réponse de l'hôte » doit apparaître après 15 s au lieu d'une page vide | ☐ |
 | F2 | VM sans runtime WebView2 (Windows 10 LTSC) | Message clair « WebView2 absent » proposant le mode ligne de commande ; aucun plantage | ☐ |
 | F3 | Glisser-déposer de fichiers depuis l'Explorateur sur la fenêtre (zone de page et barre de titre) | Fichiers ajoutés à la liste ; sinon noter le comportement (le bouton « Ajouter des fichiers… » reste la voie nominale) | ☐ |
 | F4 | Boutons « Ajouter des fichiers… » (sélection multiple), « Analyser un dossier… », « Ouvrir » sur un fichier produit | Dialogues Windows natifs ; ouverture dans le lecteur PDF par défaut | ☐ |

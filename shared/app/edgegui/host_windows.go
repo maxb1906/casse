@@ -186,6 +186,7 @@ func run(t *app.Tool) error {
 	if err != nil {
 		return err
 	}
+	page = MarkHost(page)
 	h := &host{tool: t, minW: 820, minH: 560}
 	theHost = h
 	h.bridge = app.NewBridge(t, &dialogs{h: h}, func(ev string, data any) {
@@ -223,6 +224,11 @@ func run(t *app.Tool) error {
 		h.minW, h.minH = int32(820*dpi/96), int32(560*dpi/96)
 	}
 	_, _, _ = pDragAcceptFiles.Call(hwnd, 1)
+	// La fenêtre est affichée AVANT de créer le contrôle WebView2 (ordre de
+	// go-webview2 amont) : un contrôleur créé dans une fenêtre parente
+	// encore masquée peut rester invisible, d'où une fenêtre blanche.
+	_, _, _ = pShowWindow.Call(hwnd, swShow)
+	_, _, _ = pUpdateWindow.Call(hwnd)
 	c := edge.NewChromium()
 	c.DataPath = filepath.Join(os.Getenv("LOCALAPPDATA"), "Casse", "WebView2", t.ID)
 	c.SetErrorCallback(func(err error) { messageBox(l.T("app.error"), err.Error()) })
@@ -244,6 +250,10 @@ func run(t *app.Tool) error {
 			h.post(fmt.Sprintf("window.__casseReply(%s,true,%s)", jsString(req.ID), jsString(res)))
 		}()
 	}
+	c.ProcessFailedCallback = func(_ *edge.ICoreWebView2, args *edge.ICoreWebView2ProcessFailedEventArgs) {
+		kind, _ := args.GetProcessFailedKind()
+		messageBox(l.T("app.error"), fmt.Sprintf("WebView2 : processus arrêté (type %d)", kind))
+	}
 	h.chrome = c
 	if !c.Embed(hwnd) || !c.Ready() {
 		msgText := l.T("webview2.missing", strings.ToLower(t.ID)+".exe")
@@ -253,15 +263,16 @@ func run(t *app.Tool) error {
 	_ = c.AllowExternalDrag(false)
 	c.Init("window.__casseHost=true;")
 	if s, err := c.GetSettings(); err == nil {
-		_ = s.PutAreDevToolsEnabled(false)
+		// CASSE_DEVTOOLS=1 : outils de développement (F12) pour diagnostiquer
+		// la page sur un poste ; désactivés sinon.
+		_ = s.PutAreDevToolsEnabled(os.Getenv("CASSE_DEVTOOLS") == "1")
 		_ = s.PutIsStatusBarEnabled(false)
 		_ = s.PutAreDefaultContextMenusEnabled(false)
 		_ = s.PutIsZoomControlEnabled(false)
 	}
 	c.Resize()
+	_ = c.Show() // IsVisible explicite, quel que soit l'état initial du contrôleur
 	c.NavigateToString(page)
-	_, _, _ = pShowWindow.Call(hwnd, swShow)
-	_, _, _ = pUpdateWindow.Call(hwnd)
 	if t.OnGUIStart != nil {
 		t.OnGUIStart(h.bridge.Context(ctx))
 	}

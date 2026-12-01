@@ -18,3 +18,14 @@ func TestInlinePage(t *testing.T) {
 		t.Fatal(p, err)
 	}
 }
+
+func TestMarkHost(t *testing.T) {
+	p := MarkHost(`<!doctype html><html><head><meta charset="utf-8"></head><body><script>x()</script></body></html>`)
+	i, j := strings.Index(p, "window.__casseHost=true"), strings.Index(p, "x()")
+	if i < 0 || i > j || !strings.Contains(p, `<head><script>window.__casseHost=true;</script><meta`) {
+		t.Fatal(p)
+	}
+	if q := MarkHost("<p>sans en-tête</p>"); !strings.HasPrefix(q, "<script>window.__casseHost=true;") {
+		t.Fatal(q)
+	}
+}

@@ -254,7 +254,10 @@
   /* Initialisation : en-tête, langue, badges, À propos, écoute safety. */
   async function init(opts) {
     opts = opts || {};
-    const info = await call("app.info");
+    // Délai de garde : sans réponse de l'hôte, afficher une erreur plutôt
+    // qu'une fenêtre vide.
+    const info = await Promise.race([call("app.info"), new Promise((_, rej) =>
+      setTimeout(() => rej(new Error("pas de réponse de l'hôte (" + transport() + ")")), 15000))]);
     messages = info.messages || {};
     Casse.info = info;
     document.documentElement.lang = info.lang;

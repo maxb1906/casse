@@ -254,3 +254,9 @@
   ticket 5–10 lignes, CLI `casse bilan --out`, `casse tools`, `casse launch`. UI vérifiée via uipreview. Prochaine étape : phase 6.
 - 2026-12-01 (suite) : phase 6 : test i18n transversal, DEPLOIEMENT.md, licences finales, reproductibilité vérifiée,
   CI Windows étendue aux 5 exe, garde-fous de l'hôte Feuillet (COM STA, contrôle prêt, taille de page). Tag v1.0.0, `make release`.
+- 2026-12-01 (retour terrain) : Feuillet.exe affichait une **fenêtre blanche** au lancement sur le Windows de l'utilisateur (Presse/Trame/Mire non concernés).
+  Cause non confirmée (pas de Windows ici) ; correctifs de l'hôte `shared/app/edgegui` sur les deux causes plausibles :
+  (1) fenêtre affichée **avant** la création du contrôle WebView2 (ordre de go-webview2 amont) + `IsVisible` forcé ;
+  (2) `window.__casseHost` déclaré dans la page même (`MarkHost`) au lieu du seul `AddScriptToExecuteOnDocumentCreated` asynchrone.
+  Diagnostic ajouté : erreur affichée après 15 s sans réponse de l'hôte, boîte de dialogue si le processus WebView2 s'arrête,
+  `CASSE_DEVTOOLS=1` active F12. F1 de `TESTS_WINDOWS.md` à revérifier.

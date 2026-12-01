@@ -41,3 +41,15 @@ func InlinePage(fsys fs.FS, index string) (string, error) {
 	})
 	return page, nil
 }
+
+// MarkHost déclare l'hôte WebView2 dans la page elle-même, avant tout autre
+// script. AddScriptToExecuteOnDocumentCreated est asynchrone : s'il n'est pas
+// encore enregistré quand NavigateToString crée le document, le kit ne
+// trouverait pas le pont et l'interface resterait vide.
+func MarkHost(page string) string {
+	const tag = "<script>window.__casseHost=true;</script>"
+	if i := strings.Index(strings.ToLower(page), "<head>"); i >= 0 {
+		return page[:i+6] + tag + page[i+6:]
+	}
+	return tag + page
+}
