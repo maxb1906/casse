@@ -57,3 +57,4 @@ jobs:
           if ($LASTEXITCODE -gt 2) { exit 1 }
           ./bin/feuillet.exe info feuillet/internal/testdata/simple.pdf
           if ($LASTEXITCODE -gt 2) { exit 1 }
+          exit 0  # codes 1–2 attendus (constats) : pwsh renverrait sinon le dernier code de sortie
