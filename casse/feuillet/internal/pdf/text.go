@@ -62,6 +62,8 @@ type PlacedGlyph struct {
 	Bytes    int     // octets du code dans la chaîne
 	Form     Name    // XObject de formulaire contenant le glyphe ("" = page)
 	FontName string
+	Adv      float64 // avance en espace texte (unités non mises à l'échelle)
+	Scale    float64 // taille de police × échelle horizontale (conversion TJ)
 }
 
 type textState struct {
@@ -202,7 +204,7 @@ func (d *Document) runContent(content []byte, res Dict, base Matrix, form Name, 
 						opIdx = -1
 					}
 					*out = append(*out, PlacedGlyph{Text: g.Text, Box: box, X: x0, Y: y0, Size: size, Dir: math.Atan2(trm[1], trm[0]),
-						Op: opIdx, Index: idx, Bytes: g.Bytes, Form: form, FontName: st.font.Name})
+						Op: opIdx, Index: idx, Bytes: g.Bytes, Form: form, FontName: st.font.Name, Adv: adv, Scale: st.fontSize * st.th})
 					idx++
 					tm = Matrix{1, 0, 0, 1, adv, 0}.Mul(tm)
 				}
