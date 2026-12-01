@@ -5,7 +5,7 @@
 
 ## État courant
 
-- **Phase en cours :** 3 — Mire (phases 1 Presse et 2 Trame terminées côté code ; validations Windows dans TESTS_WINDOWS.md)
+- **Phase en cours :** 4 — Feuillet (phases 1 Presse, 2 Trame, 3 Mire terminées côté code ; validations Windows dans TESTS_WINDOWS.md)
 - **Dernière mise à jour :** 2026-11-30
 
 ---
@@ -142,17 +142,17 @@
 
 **Critère de fin :** tests sur corpus EDID.
 
-- [ ] 3.1 Décodeur EDID 1.3/1.4 complet (fabricant PNP, série, date, timings établis/standard/détaillés, descripteurs, gamut, profondeur)
-- [ ] 3.2 Extensions CTA-861 (SVD, audio, HDMI VSDB, HDR static metadata, colorimétrie) et DisplayID 1.3/2.0
-- [ ] 3.3 Détection EDID corrompu/générique (somme de contrôle, en-tête, ID factices)
+- [x] 3.1 Décodeur EDID 1.3/1.4 complet (fabricant PNP, série, date, timings établis/standard/détaillés, descripteurs, gamut, profondeur)
+- [x] 3.2 Extensions CTA-861 (SVD, audio, HDMI VSDB, HDR static metadata, colorimétrie) et DisplayID 1.3/2.0
+- [x] 3.3 Détection EDID corrompu/générique (somme de contrôle, en-tête, ID factices)
   - test : `edid_test.go` sur `testdata/edid/*` (corpus)
 - [~] 3.4 Lecture EDID registre + WMI ; `QueryDisplayConfig` (résolution, fréquence, connecteur, HDR, profondeur) ; DPI par écran
-- [ ] 3.5 Constats : non natif, fréquence < max, DPI mixtes, pilote générique, DisplayLink
+- [x] 3.5 Constats : non natif, fréquence < max, DPI mixtes, pilote générique, DisplayLink
   - test : `findings_test.go`
 - [~] 3.6 TDR : Display 4101, LiveKernelEvent 141/117, `LiveKernelReports`, corrélation pilote
 - [~] 3.7 HDCP via Output Protection Manager (`OPMGetVideoOutputsFromHMONITOR`)
-- [ ] 3.8 Mires plein écran (pixels, uniformité, dégradés, netteté, géométrie, frame skipping)
-- [ ] 3.9 CLI, GUI, i18n, rapport
+- [x] 3.8 Mires plein écran (pixels, uniformité, dégradés, netteté, géométrie, frame skipping)
+- [x] 3.9 CLI, GUI, i18n, rapport
 
 ## Phase 4 — Feuillet
 
@@ -209,6 +209,10 @@
 - Trame : codes de configuration des douchettes non reproduits (propriété des constructeurs) : le rapport nomme le réglage à scanner dans le guide du lecteur.
 - Trame : tests série sur paires pty Linux (équivalent com0com) ; lignes CTS/DSR/DCD/RI non disponibles sur pty, validées sur Windows (T15).
 - Trame : énumération USB, ComDB, fantômes, moniteur : validés par compilation → TESTS_WINDOWS.md T1–T24.
+- Mire : EDID lu dans le registre (copie mise en cache par Windows), pas via WMI WmiMonitorDescriptorMethods (limite affichée).
+- Mire : HDCP via Output Protection Manager « au mieux » : poignée de main (certificat du pilote X.509/PKCS#7, RSA-OAEP SHA-512, OMAC AES) non testable ici ; seule la prise en charge HDCP par la sortie est lue (pas la version négociée). OMAC validé sur les vecteurs RFC 4493.
+- Mire : AMD FreeSync (VSDB 00-00-1A) non décodé ; DisplayID : timings détaillés et tuiles uniquement.
+- Mire : collecte Windows (QueryDisplayConfig, DPI, couleur avancée, apps DPI, TDR) validée par compilation → TESTS_WINDOWS.md M1–M14.
 
 ## Journal des sessions
 
@@ -225,3 +229,6 @@
   codes problème (30 expliqués FR/NL/EN), ComDB/fantômes + nettoyage safety, console série (Windows + termios), boucle, autobaud,
   profils SICS…, processus tenant un COM, moniteur, testeur de douchette (QWERTY/AZERTY/QWERTZ, Code 128). Critère de fin :
   tests sur paires pty (équivalent com0com) + arbre USB simulé OK.
+- 2026-12-01 (suite) : phase 3 Mire : décodeur EDID/CTA-861/DisplayID validé sur 149 EDID réels (corpus linuxhw CC-BY-4.0)
+  contre edid-decode (~2 300 vérifications, 0 écart), constats d'affichage, collecte Windows, OPM/HDCP, TDR, mires plein écran
+  (mesure de fréquence réelle), décodage EDID hors ligne. Critère de fin atteint.

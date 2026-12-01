@@ -89,3 +89,24 @@ Matériel utile : hub USB 2 non alimenté, disque USB 3 + câble USB 2, câble s
 | T22 | Douchette correctement configurée, Verr. Maj. actif | Diagnostic verr. maj. | ☐ |
 | T23 | Disposition du poste | Lue correctement (0000080C, 0000040C, 00000813…) | ☐ |
 | T24 | Code-barres affiché lu par 3 modèles de douchettes (Zebra, Honeywell, Datalogic) | Lecture fiable à l'écran (Code 128) | ☐ |
+
+## Mire
+
+Matériel utile : écran 4K 144 Hz HDR (DP + HDMI), câble HDMI 1.4, adaptateur USB-C→HDMI 1.4, dock DisplayLink, KVM ou prolongateur HDMI, portable avec écran intégré, deux écrans à mises à l'échelle différentes.
+
+| # | Vérification | Attendu | État |
+|---|---|---|---|
+| M1 | Onglet Écrans, un ou plusieurs écrans | Chaque écran : sortie, connecteur (HDMI/DP/eDP), mode actuel, mise à l'échelle, EDID (fabricant, modèle, série, date, taille, natif, plage, gamut, HDR) | ☐ |
+| M2 | Résolution non native forcée | Constat « non native » | ☐ |
+| M3 | Écran 144 Hz sur câble/adaptateur HDMI 1.4 | Constat « fréquence 60 Hz alors que 144 Hz » + cause HDMI 1.4 | ☐ |
+| M4 | 4K HDMI en YCbCr 4:2:0 (panneau du pilote) | Constat YCbCr sous-échantillonné | ☐ |
+| M5 | Écran HDR, HDR désactivé puis activé | Constat « HDR désactivé » puis disparition ; profondeur de couleur et luminance SDR lues | ☐ |
+| M6 | Deux écrans 100 % / 150 % + application ancienne ouverte | Constat DPI mixtes listant l'application non adaptée | ☐ |
+| M7 | Pilote graphique désinstallé (Microsoft Basic Display Adapter) | Constat pilote générique | ☐ |
+| M8 | Écran via DisplayLink | Connecteur « DisplayLink » et constat associé | ☐ |
+| M9 | Écran derrière KVM/prolongateur à EDID générique | Constat « EDID générique » | ☐ |
+| M10 | TDR provoqué (`dxcap -forcetdr` ou outil TdrDelay) | Constat TDR avec version/date du pilote | ☐ |
+| M11 | HDCP | Sortie HDMI/DP : « HDCP : oui » ou erreur OPM explicite ; vérifier qu'aucun plantage ne survient avec Intel, AMD, NVIDIA | ☐ |
+| M12 | Mires plein écran sur le 2e écran | La fenêtre se place sur l'écran choisi, plein écran exact (1 px = 1 px), navigation ← →, Échap | ☐ |
+| M13 | Mire « saut d'images » sur écran 144 Hz | Fréquence mesurée ≈ 144 Hz, aucun saut | ☐ |
+| M14 | `mire export-edid --out .` puis `mire edid fichier.bin` | EDID exporté et redécodé identique | ☐ |
