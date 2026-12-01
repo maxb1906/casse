@@ -184,3 +184,11 @@ func cliConfirmer(c *Context, stdin io.Reader, stdout io.Writer) safety.Confirme
 		return ans == strings.ToLower(c.T("safety.cli.word")) || ans == "yes" || ans == "oui" || ans == "ja", nil
 	})
 }
+
+// RunCLI exécute l'outil en mode CLI avec des flux donnés (tests de bout en bout).
+func RunCLI(t *Tool, args []string, stdin io.Reader, stdout, stderr io.Writer) int {
+	if t.Suite == "" {
+		t.Suite = "casse"
+	}
+	return runCLI(t, args, stdin, stdout, stderr)
+}

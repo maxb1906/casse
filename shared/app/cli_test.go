@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"flag"
 	"os"
 	"path/filepath"
 	"strings"
@@ -136,4 +137,17 @@ func errString(err error) string {
 		return err.Error()
 	}
 	return ""
+}
+
+func TestParseFlags(t *testing.T) {
+	fs := flag.NewFlagSet("x", flag.ContinueOnError)
+	c := fs.String("community", "public", "")
+	v := fs.Bool("v1", false, "")
+	pos, err := ParseFlags(fs, []string{"10.0.0.5", "--community", "secret", "--v1", "x"})
+	if err != nil || *c != "secret" || !*v || strings.Join(pos, ",") != "10.0.0.5,x" {
+		t.Fatal(pos, err, *c, *v)
+	}
+	if _, err := ParseFlags(fs, []string{"--inconnu"}); err == nil {
+		t.Fatal("drapeau inconnu accepté")
+	}
 }
