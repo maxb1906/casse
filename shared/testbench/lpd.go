@@ -49,7 +49,11 @@ func StartLPD(addr string, queues ...string) (*LPDServer, error) {
 func (s *LPDServer) Port() int { return s.ln.Addr().(*net.TCPAddr).Port }
 
 // Jobs renvoie les travaux reçus.
-func (s *LPDServer) Jobs() []LPDJob { s.mu.Lock(); defer s.mu.Unlock(); return append([]LPDJob(nil), s.jobs...) }
+func (s *LPDServer) Jobs() []LPDJob {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return append([]LPDJob(nil), s.jobs...)
+}
 
 // Close arrête le serveur.
 func (s *LPDServer) Close() error { err := s.ln.Close(); s.wg.Wait(); return err }
@@ -72,7 +76,7 @@ func (s *LPDServer) handle(c net.Conn) {
 	if err != nil || len(line) < 2 {
 		return
 	}
-	cmd, queue := line[0], strings.TrimSpace(strings.Fields(line[1:]+" ")[0])
+	cmd, queue := line[0], strings.TrimSpace(strings.Fields(line[1:] + " ")[0])
 	if s.Queues != nil && !s.Queues[queue] {
 		_, _ = c.Write([]byte{1})
 		return

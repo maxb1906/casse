@@ -2,6 +2,7 @@ package testbench
 
 import (
 	"bytes"
+	"errors"
 	"io"
 	"net"
 	"strings"
@@ -68,7 +69,7 @@ func (r *RawListener) serve() {
 					r.answerPJL(c, tmp[:n])
 				}
 				if err != nil {
-					if err != io.EOF && buf.Len() == 0 {
+					if !errors.Is(err, io.EOF) && buf.Len() == 0 {
 						return
 					}
 					break
