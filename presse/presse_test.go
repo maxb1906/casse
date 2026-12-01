@@ -12,16 +12,16 @@ import (
 	"testing"
 	"time"
 
-	"github.com/maxb1906/casse/pkg/app"
-	"github.com/maxb1906/casse/pkg/i18n"
-	"github.com/maxb1906/casse/pkg/report"
-	"github.com/maxb1906/casse/pkg/testbench"
 	"github.com/maxb1906/casse/presse/internal/ipp"
+	"github.com/maxb1906/socle/v2/app"
+	"github.com/maxb1906/socle/v2/i18n"
+	"github.com/maxb1906/socle/v2/report"
+	"github.com/maxb1906/socle/v2/testbench"
 )
 
 func bench(t *testing.T) (snmp, ippPort, raw int, rawL *testbench.RawListener, srv *ipp.TestServer) {
 	t.Helper()
-	recs, _ := testbench.LoadSNMPRec("../pkg/testbench/testdata/hp-m404.snmprec")
+	recs, _ := testbench.LoadRecord("hp-m404.snmprec")
 	a, err := testbench.StartSNMPAgent("127.0.0.1:0", recs)
 	if err != nil {
 		t.Fatal(err)

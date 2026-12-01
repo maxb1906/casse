@@ -17,12 +17,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/maxb1906/casse/pkg/app"
-	"github.com/maxb1906/casse/pkg/buildinfo"
-	"github.com/maxb1906/casse/pkg/discovery"
-	"github.com/maxb1906/casse/pkg/report"
-	"github.com/maxb1906/casse/pkg/safety"
-	"github.com/maxb1906/casse/pkg/winapi"
 	"github.com/maxb1906/casse/presse/internal/diag"
 	"github.com/maxb1906/casse/presse/internal/discover"
 	"github.com/maxb1906/casse/presse/internal/fleet"
@@ -32,6 +26,12 @@ import (
 	"github.com/maxb1906/casse/presse/internal/scanto"
 	"github.com/maxb1906/casse/presse/internal/spooler"
 	"github.com/maxb1906/casse/presse/internal/testpage"
+	"github.com/maxb1906/socle/v2/app"
+	"github.com/maxb1906/socle/v2/buildinfo"
+	"github.com/maxb1906/socle/v2/discovery"
+	"github.com/maxb1906/socle/v2/report"
+	"github.com/maxb1906/socle/v2/safety"
+	"github.com/maxb1906/socle/v2/winapi"
 )
 
 //go:embed frontend
@@ -52,7 +52,8 @@ func Tool() *app.Tool {
 			{Name: "repair", Summary: "presse.cmd.repair", Usage: "purge|restart|isolation|enable-log|cancel-job <file> <id>|delete-queue <file>|delete-port <port>", Run: cmdRepair},
 			{Name: "scanto", Summary: "presse.cmd.scanto", Usage: "smb <serveur> | smtp <relais> [--port 25|587|465]", Run: cmdScanTo},
 		},
-		Methods: methods(),
+		Methods:  methods(),
+		Contract: contract(),
 	}
 }
 

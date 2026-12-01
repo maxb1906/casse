@@ -18,9 +18,6 @@ import (
 	"sync"
 	"time"
 
-	"github.com/maxb1906/casse/pkg/app"
-	"github.com/maxb1906/casse/pkg/report"
-	"github.com/maxb1906/casse/pkg/safety"
 	"github.com/maxb1906/casse/trame/internal/comdb"
 	_ "github.com/maxb1906/casse/trame/internal/loc" // catalogues
 	"github.com/maxb1906/casse/trame/internal/monitor"
@@ -28,6 +25,10 @@ import (
 	"github.com/maxb1906/casse/trame/internal/serial"
 	"github.com/maxb1906/casse/trame/internal/usb"
 	"github.com/maxb1906/casse/trame/internal/usbids"
+	"github.com/maxb1906/socle/v2/app"
+	"github.com/maxb1906/socle/v2/datadir"
+	"github.com/maxb1906/socle/v2/report"
+	"github.com/maxb1906/socle/v2/safety"
 )
 
 //go:embed frontend
@@ -47,7 +48,8 @@ func Tool() *app.Tool {
 			{Name: "monitor", Summary: "trame.cmd.monitor", Usage: "[--duration 10m]", Run: cmdMonitor},
 			{Name: "scanner-test", Summary: "trame.cmd.scanner", Usage: "[--reference TEXTE]", Run: cmdScanner},
 		},
-		Methods: methods(),
+		Methods:  methods(),
+		Contract: contract(),
 	}
 }
 
@@ -184,13 +186,9 @@ func Bilan(c *app.Context) *report.Report {
 	return r
 }
 
-func backupDir() string {
-	b := os.Getenv("LOCALAPPDATA")
-	if b == "" {
-		b = os.TempDir()
-	}
-	return filepath.Join(b, "Casse", "trame", "sauvegardes")
-}
+// backupDir : sauvegardes dans trame-data/sauvegardes (contrat v2 : données
+// à côté de l'exe, ou --data).
+func backupDir() string { return datadir.Sub("trame", app.DataDir, "sauvegardes") }
 
 // ---------- commandes CLI ----------
 

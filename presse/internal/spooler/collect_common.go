@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/maxb1906/casse/pkg/discovery"
-	"github.com/maxb1906/casse/pkg/eventlog"
+	"github.com/maxb1906/socle/v2/discovery"
+	"github.com/maxb1906/socle/v2/eventlog"
 )
 
 // PortKind classe un port d'après son nom et son moniteur.

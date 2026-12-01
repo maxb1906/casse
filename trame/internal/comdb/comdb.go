@@ -15,10 +15,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/maxb1906/casse/pkg/i18n"
-	"github.com/maxb1906/casse/pkg/report"
-	"github.com/maxb1906/casse/pkg/safety"
 	_ "github.com/maxb1906/casse/trame/internal/loc" // catalogues
+	"github.com/maxb1906/socle/v2/i18n"
+	"github.com/maxb1906/socle/v2/report"
+	"github.com/maxb1906/socle/v2/safety"
 )
 
 // Phantom est un périphérique installé mais non présent.

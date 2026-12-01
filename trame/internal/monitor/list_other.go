@@ -5,8 +5,8 @@ package monitor
 import (
 	"time"
 
-	"github.com/maxb1906/casse/pkg/eventlog"
-	"github.com/maxb1906/casse/pkg/winapi"
+	"github.com/maxb1906/socle/v2/eventlog"
+	"github.com/maxb1906/socle/v2/winapi"
 )
 
 // USBDevices hors Windows.

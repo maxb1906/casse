@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/maxb1906/casse/pkg/i18n"
-	"github.com/maxb1906/casse/pkg/safety"
+	"github.com/maxb1906/socle/v2/i18n"
+	"github.com/maxb1906/socle/v2/safety"
 )
 
 func TestBitmap(t *testing.T) {

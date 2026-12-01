@@ -5,9 +5,8 @@ package monitor
 import (
 	"time"
 
+	"github.com/maxb1906/socle/v2/eventlog"
 	"golang.org/x/sys/windows"
-
-	"github.com/maxb1906/casse/pkg/eventlog"
 )
 
 // USBDevices liste les périphériques présents de l'énumérateur USB.

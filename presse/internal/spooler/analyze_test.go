@@ -5,9 +5,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/maxb1906/casse/pkg/eventlog"
-	"github.com/maxb1906/casse/pkg/i18n"
-	"github.com/maxb1906/casse/pkg/report"
+	"github.com/maxb1906/socle/v2/eventlog"
+	"github.com/maxb1906/socle/v2/i18n"
+	"github.com/maxb1906/socle/v2/report"
 )
 
 func snapshot() *Snapshot {

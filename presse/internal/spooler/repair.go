@@ -8,8 +8,10 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/maxb1906/casse/pkg/i18n"
-	"github.com/maxb1906/casse/pkg/safety"
+	"github.com/maxb1906/socle/v2/app"
+	"github.com/maxb1906/socle/v2/datadir"
+	"github.com/maxb1906/socle/v2/i18n"
+	"github.com/maxb1906/socle/v2/safety"
 )
 
 // Ops sont les opérations en écriture sur le spouleur (implémentées sous
@@ -27,14 +29,9 @@ type Ops interface {
 	EnableOperationalLog() error
 }
 
-// BackupRoot renvoie le dossier des sauvegardes de Presse.
-func BackupRoot() string {
-	base := os.Getenv("LOCALAPPDATA")
-	if base == "" {
-		base = os.TempDir()
-	}
-	return filepath.Join(base, "Casse", "presse", "sauvegardes")
-}
+// BackupRoot renvoie le dossier des sauvegardes de Presse : presse-data/
+// sauvegardes à côté de l'exe ou dans --data (contrat v2).
+func BackupRoot() string { return datadir.Sub("presse", app.DataDir, "sauvegardes") }
 
 func stamp() string { return time.Now().Format("20060102-150405") }
 

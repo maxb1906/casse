@@ -11,11 +11,10 @@ import (
 	"time"
 	"unsafe"
 
+	"github.com/maxb1906/casse/mire/internal/edid"
+	"github.com/maxb1906/socle/v2/winapi"
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
-
-	"github.com/maxb1906/casse/mire/internal/edid"
-	"github.com/maxb1906/casse/pkg/winapi"
 )
 
 var (

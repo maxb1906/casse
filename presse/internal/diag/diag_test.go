@@ -9,11 +9,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/maxb1906/casse/pkg/discovery"
-	"github.com/maxb1906/casse/pkg/i18n"
-	"github.com/maxb1906/casse/pkg/report"
-	"github.com/maxb1906/casse/pkg/testbench"
 	"github.com/maxb1906/casse/presse/internal/ipp"
+	"github.com/maxb1906/socle/v2/discovery"
+	"github.com/maxb1906/socle/v2/i18n"
+	"github.com/maxb1906/socle/v2/report"
+	"github.com/maxb1906/socle/v2/testbench"
 )
 
 type bench struct {
@@ -28,7 +28,7 @@ func startBench(t *testing.T, snmprec string, withIPP bool, pjlResp map[string]s
 	b.opts.Timeout = time.Second
 	b.opts.Ports = []int{9100, 631}
 	if snmprec != "" {
-		recs, err := testbench.LoadSNMPRec("../../../pkg/testbench/testdata/" + snmprec)
+		recs, err := testbench.LoadRecord(snmprec)
 		if err != nil {
 			t.Fatal(err)
 		}

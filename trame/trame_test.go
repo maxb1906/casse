@@ -11,11 +11,10 @@ import (
 	"testing"
 	"time"
 
-	"golang.org/x/sys/unix"
-
-	"github.com/maxb1906/casse/pkg/app"
-	"github.com/maxb1906/casse/pkg/report"
 	"github.com/maxb1906/casse/trame/internal/scanner"
+	"github.com/maxb1906/socle/v2/app"
+	"github.com/maxb1906/socle/v2/report"
+	"golang.org/x/sys/unix"
 )
 
 func env(t *testing.T) {

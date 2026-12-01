@@ -5,9 +5,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/maxb1906/casse/pkg/i18n"
-	"github.com/maxb1906/casse/pkg/report"
 	_ "github.com/maxb1906/casse/trame/internal/loc" // catalogues
+	"github.com/maxb1906/socle/v2/i18n"
+	"github.com/maxb1906/socle/v2/report"
 )
 
 func hasProblem(code uint32) bool { return code != 0 }

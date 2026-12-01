@@ -2,7 +2,7 @@
 
 package comdb
 
-import "github.com/maxb1906/casse/pkg/winapi"
+import "github.com/maxb1906/socle/v2/winapi"
 
 // Collect hors Windows.
 func Collect() *State { return &State{Error: winapi.ErrNotWindows.Error()} }

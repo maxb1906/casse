@@ -10,11 +10,11 @@ import (
 	"github.com/maxb1906/casse/console"
 	"github.com/maxb1906/casse/feuillet"
 	"github.com/maxb1906/casse/mire"
-	"github.com/maxb1906/casse/pkg/app"
-	"github.com/maxb1906/casse/pkg/i18n"
-	"github.com/maxb1906/casse/pkg/uikit"
 	"github.com/maxb1906/casse/presse"
 	"github.com/maxb1906/casse/trame"
+	"github.com/maxb1906/socle/v2/app"
+	"github.com/maxb1906/socle/v2/i18n"
+	"github.com/maxb1906/socle/v2/uikit"
 )
 
 var (

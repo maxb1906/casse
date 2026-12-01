@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/maxb1906/casse/pkg/testbench"
+	"github.com/maxb1906/socle/v2/testbench"
 )
 
 func TestQuery(t *testing.T) {

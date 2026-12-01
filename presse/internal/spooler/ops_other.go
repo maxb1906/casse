@@ -5,7 +5,7 @@ package spooler
 import (
 	"context"
 
-	"github.com/maxb1906/casse/pkg/winapi"
+	"github.com/maxb1906/socle/v2/winapi"
 )
 
 type noOps struct{}

@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/maxb1906/casse/pkg/i18n"
 	"github.com/maxb1906/casse/presse/internal/diag"
 	"github.com/maxb1906/casse/presse/internal/mib"
+	"github.com/maxb1906/socle/v2/i18n"
 )
 
 // Row est une ligne du relevé.

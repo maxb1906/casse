@@ -4,9 +4,9 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/maxb1906/casse/pkg/i18n"
-	"github.com/maxb1906/casse/pkg/report"
 	_ "github.com/maxb1906/casse/presse/internal/loc" // catalogues
+	"github.com/maxb1906/socle/v2/i18n"
+	"github.com/maxb1906/socle/v2/report"
 )
 
 // SMBFindings tire les constats « scan vers dossier ».

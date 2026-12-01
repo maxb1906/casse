@@ -6,12 +6,12 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/maxb1906/casse/pkg/i18n"
-	"github.com/maxb1906/casse/pkg/report"
 	"github.com/maxb1906/casse/presse/internal/diag"
 	"github.com/maxb1906/casse/presse/internal/discover"
 	"github.com/maxb1906/casse/presse/internal/mib"
 	"github.com/maxb1906/casse/presse/internal/spooler"
+	"github.com/maxb1906/socle/v2/i18n"
+	"github.com/maxb1906/socle/v2/report"
 )
 
 // probeSection construit la section détaillée d'une imprimante.

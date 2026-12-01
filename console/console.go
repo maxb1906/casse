@@ -10,9 +10,9 @@ import (
 	"fmt"
 	"io/fs"
 
-	"github.com/maxb1906/casse/pkg/app"
-	"github.com/maxb1906/casse/pkg/i18n"
-	"github.com/maxb1906/casse/pkg/report"
+	"github.com/maxb1906/socle/v2/app"
+	"github.com/maxb1906/socle/v2/i18n"
+	"github.com/maxb1906/socle/v2/report"
 )
 
 //go:embed frontend

@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/maxb1906/casse/pkg/testbench"
+	"github.com/maxb1906/socle/v2/testbench"
 )
 
 var info = Info{Host: "PC-ACCUEIL", User: "jdupont", SourceIP: "10.1.2.40", Target: "10.1.2.30", Protocol: "9100",

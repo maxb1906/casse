@@ -5,13 +5,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/maxb1906/casse/pkg/discovery"
-	"github.com/maxb1906/casse/pkg/testbench"
+	"github.com/maxb1906/socle/v2/discovery"
+	"github.com/maxb1906/socle/v2/testbench"
 )
 
 func collect(t *testing.T, file string) *Printer {
 	t.Helper()
-	recs, err := testbench.LoadSNMPRec("../../../pkg/testbench/testdata/" + file)
+	recs, err := testbench.LoadRecord(file)
 	if err != nil {
 		t.Fatal(err)
 	}

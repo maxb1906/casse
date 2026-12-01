@@ -8,7 +8,7 @@ import (
 	"time"
 
 	"github.com/maxb1906/casse/mire/internal/edid"
-	"github.com/maxb1906/casse/pkg/eventlog"
+	"github.com/maxb1906/socle/v2/eventlog"
 )
 
 // Adapter est une carte graphique (classe Display).

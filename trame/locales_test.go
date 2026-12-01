@@ -3,7 +3,7 @@ package trame
 import (
 	"testing"
 
-	"github.com/maxb1906/casse/pkg/i18n"
+	"github.com/maxb1906/socle/v2/i18n"
 )
 
 func TestLocales(t *testing.T) {

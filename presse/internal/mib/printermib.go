@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/maxb1906/casse/pkg/discovery"
+	"github.com/maxb1906/socle/v2/discovery"
 )
 
 // Source est l'accès SNMP minimal (implémenté par discovery.SNMPClient).

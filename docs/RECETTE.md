@@ -11,7 +11,7 @@ Légende : ☐ à faire · ☑ validé (noter date, version de Windows, build Ca
 3. Disposer d'au moins une imprimante réseau réelle ou d'un banc : sur la devbox, `go run ./tools/benchd -snmp 0.0.0.0:161 -ipp 0.0.0.0:631 -raw 0.0.0.0:9100` (root requis pour 161/631) et pointer la VM dessus.
 4. Créer sur la VM : une file TCP/IP vers l'imprimante, une file « (Copie 1) » en double, une file vers une IP morte, une file sur port WSD si disponible.
 
-## Socle (pkg/)
+## Socle (paquets communs, module socle v2)
 
 | # | Vérification | Attendu | État |
 |---|---|---|---|
@@ -22,9 +22,18 @@ Légende : ☐ à faire · ☑ validé (noter date, version de Windows, build Ca
 | S5 | « À propos » | SHA-256 affiché = `Get-FileHash` de l'exe | ☐ |
 | S6 | Icône, propriétés du fichier (onglet Détails) | Icône dessinée, version, description, « Suite Casse » | ☐ |
 | S7 | Écran 150 % / 200 % | Interface nette (manifeste PerMonitorV2) | ☐ |
-| S8 | Journal d'actions | `%LOCALAPPDATA%\Casse\journal\<outil>-AAAA-MM-JJ.jsonl` créé après une action | ☐ |
+| S8 | Journal d'actions | `<outil>-data\journal\<outil>-AAAA-MM-JJ.jsonl` créé à côté de l'exe après une action (rien dans `%LOCALAPPDATA%`) | ☐ |
 | S9 | `pkg/eventlog` : lecture `System` et `Microsoft-Windows-PrintService/Admin` | Événements avec messages localisés | ☐ |
 | S10 | `pkg/i18n` : changer la langue d'affichage Windows en NL | Outils en néerlandais au démarrage | ☐ |
+
+### Contrat suite v2 (réorganisation des suites)
+
+| # | Vérification | Attendu | OK |
+|---|---|---|---|
+| V1 | `outils\presse.exe suite info --json` (puis trame, mire) | Manifeste JSON, `"contract": "2"`, aucun fichier créé | ☐ |
+| V2 | `outils\presse.exe suite run --profile bilan --out C:\t\p --data C:\t\d --lang nl` | Événements NDJSON, `result.json` v2 (journal, ticket), `report.html` ; rien dans `%LOCALAPPDATA%` | ☐ |
+| V3 | `outils\trame.exe usb --nope` puis la même avec `--legacy-exit-codes` | Codes 7 puis 4 | ☐ |
+| V4 | Lancer presse.exe (GUI) depuis une clé USB | Dossier `presse-data\webview2` créé à côté de l'exe, rien dans `%LOCALAPPDATA%\Casse` | ☐ |
 
 ## Presse
 
@@ -40,7 +49,7 @@ Légende : ☐ à faire · ☑ validé (noter date, version de Windows, build Ca
 | P8 | Tuer `spoolsv.exe` deux fois | Constat « a planté N fois » (événements SCM 7031/7034, nom localisé reconnu) | ☐ |
 | P9 | Stratégie `RestrictDriverInstallationToAdministrators=0` (registre) | Constat critique PrintNightmare | ☐ |
 | P10 | Journal PrintService/Operational désactivé puis action « Activer » (admin) | Récapitulatif → confirmation → journal activé (`wevtutil gl`) | ☐ |
-| P11 | Purge du spouleur avec un travail en pause | Récapitulatif listant le travail et les fichiers ; sauvegarde dans `%LOCALAPPDATA%\Casse\presse\sauvegardes\spool-*` ; spouleur redémarré ; vérification OK | ☐ |
+| P11 | Purge du spouleur avec un travail en pause | Récapitulatif listant le travail et les fichiers ; sauvegarde dans `presse-data\sauvegardes\spool-*` à côté de l'exe ; spouleur redémarré ; vérification OK | ☐ |
 | P12 | Purge sans droits admin | Échec propre « droits administrateur requis », code de sortie 5 en CLI, rien de supprimé | ☐ |
 | P13 | Supprimer une file | Export `printui /Ss` + JSON dans le dossier de sauvegarde avant suppression ; restauration possible avec `printui /Sr` | ☐ |
 | P14 | Supprimer un port inutilisé | Port supprimé (Remove-PrinterPort), refus si utilisé par une file | ☐ |

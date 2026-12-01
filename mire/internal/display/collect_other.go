@@ -5,7 +5,7 @@ package display
 import (
 	"time"
 
-	"github.com/maxb1906/casse/pkg/winapi"
+	"github.com/maxb1906/socle/v2/winapi"
 )
 
 // Collect hors Windows : état vide avec erreur explicite.

@@ -9,11 +9,10 @@ import (
 	"time"
 	"unsafe"
 
+	"github.com/maxb1906/casse/trame/internal/usbids"
+	"github.com/maxb1906/socle/v2/winapi"
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
-
-	"github.com/maxb1906/casse/pkg/winapi"
-	"github.com/maxb1906/casse/trame/internal/usbids"
 )
 
 // IOCTL (usbioctl.h) : CTL_CODE(FILE_DEVICE_USB, fonction, METHOD_BUFFERED, FILE_ANY_ACCESS).

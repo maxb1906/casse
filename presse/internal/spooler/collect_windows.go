@@ -10,13 +10,12 @@ import (
 	"time"
 	"unsafe"
 
+	"github.com/maxb1906/socle/v2/eventlog"
+	"github.com/maxb1906/socle/v2/winapi"
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
 	"golang.org/x/sys/windows/svc"
 	"golang.org/x/sys/windows/svc/mgr"
-
-	"github.com/maxb1906/casse/pkg/eventlog"
-	"github.com/maxb1906/casse/pkg/winapi"
 )
 
 var (

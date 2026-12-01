@@ -6,12 +6,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/maxb1906/casse/pkg/discovery"
-	"github.com/maxb1906/casse/pkg/testbench"
+	"github.com/maxb1906/socle/v2/discovery"
+	"github.com/maxb1906/socle/v2/testbench"
 )
 
 func TestScanBench(t *testing.T) {
-	recs, err := testbench.LoadSNMPRec("../../../pkg/testbench/testdata/ricoh-imc3000.snmprec")
+	recs, err := testbench.LoadRecord("ricoh-imc3000.snmprec")
 	if err != nil {
 		t.Fatal(err)
 	}

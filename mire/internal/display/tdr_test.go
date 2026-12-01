@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/maxb1906/casse/pkg/eventlog"
+	"github.com/maxb1906/socle/v2/eventlog"
 )
 
 func TestTDRsFromEvents(t *testing.T) {

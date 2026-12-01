@@ -7,7 +7,7 @@ package spooler
 import (
 	"time"
 
-	"github.com/maxb1906/casse/pkg/eventlog"
+	"github.com/maxb1906/socle/v2/eventlog"
 )
 
 // Service décrit le service Spooler.

@@ -12,8 +12,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/maxb1906/casse/pkg/discovery"
 	"github.com/maxb1906/casse/presse/internal/mib"
+	"github.com/maxb1906/socle/v2/discovery"
 )
 
 // Options règle la découverte.

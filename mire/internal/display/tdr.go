@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/maxb1906/casse/pkg/eventlog"
+	"github.com/maxb1906/socle/v2/eventlog"
 )
 
 var liveKernelRe = regexp.MustCompile(`(?is)LiveKernelEvent.*?\b(141|117|1a1|1a8)\b`)

@@ -20,9 +20,9 @@ import (
 	"github.com/maxb1906/casse/mire/internal/display"
 	"github.com/maxb1906/casse/mire/internal/edid"
 	_ "github.com/maxb1906/casse/mire/internal/loc" // catalogues
-	"github.com/maxb1906/casse/pkg/app"
-	"github.com/maxb1906/casse/pkg/eventlog"
-	"github.com/maxb1906/casse/pkg/report"
+	"github.com/maxb1906/socle/v2/app"
+	"github.com/maxb1906/socle/v2/eventlog"
+	"github.com/maxb1906/socle/v2/report"
 )
 
 //go:embed frontend
@@ -38,7 +38,8 @@ func Tool() *app.Tool {
 			{Name: "export-edid", Summary: "mire.cmd.export", Usage: "--out <dossier>", Run: cmdExport},
 			{Name: "tdr", Summary: "mire.cmd.tdr", Usage: "", Run: cmdTDR},
 		},
-		Methods: methods(),
+		Methods:  methods(),
+		Contract: contract(),
 	}
 }
 

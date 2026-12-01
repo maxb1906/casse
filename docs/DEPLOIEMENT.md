@@ -187,17 +187,21 @@ L'en-tête de chaque outil indique « Sans droits administrateur » / « Adminis
 
 | Emplacement | Contenu | Outil |
 |---|---|---|
-| `%LOCALAPPDATA%\Casse\journal\` | Journal horodaté de toutes les actions (simulées, refusées, exécutées), un fichier par jour et par outil | tous |
-| `%LOCALAPPDATA%\Casse\presse\sauvegardes\` | Sauvegarde du dossier spool avant purge, export de file/port avant suppression | Presse |
-| `%LOCALAPPDATA%\Casse\trame\sauvegardes\` | Export des clés ComDB / périphériques avant nettoyage | Trame |
-| `%LOCALAPPDATA%\Casse\WebView2\<outil>\` | Cache du moteur d'affichage WebView2 (supprimable) | tous (GUI) |
+| `<outil>-data\journal\` (à côté de l'exe) | Journal horodaté de toutes les actions (simulées, refusées, exécutées), un fichier par jour | tous |
+| `presse-data\sauvegardes\` | Sauvegarde du dossier spool avant purge, export de file/port avant suppression | Presse |
+| `trame-data\sauvegardes\` | Export des clés ComDB / périphériques avant nettoyage | Trame |
+| `<outil>-data\webview2\` | Cache du moteur d'affichage WebView2 (supprimable) | tous (GUI) |
 | Dossier choisi par l'utilisateur | Rapports HTML/JSON, dossier d'intervention, fichiers produits par Feuillet | tous |
 
 **Feuillet ne modifie ni n'écrase jamais un fichier** : chaque opération crée un nouveau fichier
 (« rapport - fusion.pdf », puis « rapport - fusion (2).pdf »…), écrit en création exclusive ; une sortie égale à une
 source est refusée. La copie d'un PDF protégé reste protégée par le même mot de passe.
 
-Désinstallation : supprimer le dossier des exe et, si souhaité, `%LOCALAPPDATA%\Casse\`.
+Contrat v2 des suites : tout reste dans `<outil>-data\` à côté de l'exe (ou dans `--data`, variable `<OUTIL>_DATA`).
+Repli sur `%LOCALAPPDATA%\<outil>-data\` **uniquement** si le support de l'exe est en lecture seule.
+Les versions 1.x écrivaient dans `%LOCALAPPDATA%\Casse\` : ce dossier peut être supprimé.
+
+Désinstallation : supprimer le dossier des exe (et ses dossiers `*-data`).
 
 ---
 
@@ -215,7 +219,10 @@ casse.exe bilan --out C:\Interventions --ticket -
 ```
 
 Options communes : `--json FICHIER|-`, `--html FICHIER|-`, `--ticket FICHIER|-`, `--lang fr|nl|en`, `--yes`,
-`--dry-run`, `--quiet`, `--version`, `--help`.
+`--dry-run`, `--quiet`, `--version`, `--help`, `--data DOSSIER`, `--legacy-exit-codes`.
+
+Interface machine (consoles Casse, Géomètre, Établi) : `<outil> suite info --json` et `<outil> suite run`
+(contrat suite v2 du socle, `result.json` + événements NDJSON).
 
 | Code de sortie | Signification |
 |---|---|
@@ -223,15 +230,20 @@ Options communes : `--json FICHIER|-`, `--html FICHIER|-`, `--ticket FICHIER|-`,
 | 1 | Avertissements |
 | 2 | Problèmes détectés |
 | 3 | Erreur d'exécution (l'analyse n'a pas pu aboutir) |
-| 4 | Utilisation incorrecte (arguments) |
+| 4 | Interrompu (délai, annulation) |
 | 5 | Droits administrateur requis |
 | 6 | Action refusée (confirmation non donnée) |
+| 7 | Utilisation incorrecte (arguments) — **4 avant la v2.0.0** |
+| 8 | Redémarrage requis |
+
+**Changement incompatible (v2.0.0)** : « utilisation incorrecte » passe de 4 à 7 (codes uniques des suites Géomètre,
+Casse et Établi). Pendant une version, `--legacy-exit-codes` rétablit l'ancienne correspondance (7 → 4).
 
 Sans `--yes`, une action en écriture lancée sans terminal interactif est **refusée** (code 6) : un script ne modifie
 jamais un poste par inadvertance.
 
-Le rapport JSON suit un schéma versionné (`$schema`: `https://suites.local/schema/report-v1.json`), commun aux suites Casse,
-Géomètre et Établi.
+Le rapport JSON détaillé suit un schéma versionné (`$schema`: `https://suites.local/schema/report-v1.json`) ; il se rend
+en `result.json` v2, l'enveloppe commune aux suites Casse, Géomètre et Établi (`socle/CONTRACT.md`).
 
 ---
 
