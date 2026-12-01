@@ -49,6 +49,10 @@ func NewBridge(t *Tool, host Host, emit func(string, any)) *Bridge {
 		baseCtx: context.Background()}
 }
 
+// Close ferme le journal de session (à appeler à la fermeture de la fenêtre ;
+// sous Windows un fichier ouvert ne peut être ni supprimé ni déplacé).
+func (b *Bridge) Close() error { return b.Journal.Close() }
+
 // SetBaseContext fixe le contexte parent des appels (annulé à la fermeture).
 func (b *Bridge) SetBaseContext(ctx context.Context) { b.baseCtx = ctx }
 

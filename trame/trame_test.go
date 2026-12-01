@@ -100,6 +100,7 @@ func TestCLILoopback(t *testing.T) {
 func TestScannerBridge(t *testing.T) {
 	env(t)
 	b := app.NewBridge(Tool(), nil, nil)
+	t.Cleanup(func() { _ = b.Close() })
 	recv := scanner.Simulate(scanner.DefaultReference, scanner.Layouts["us"], scanner.Layouts["be"], false)
 	args, _ := json.Marshal(map[string]string{"reference": scanner.DefaultReference, "received": recv + "\r"})
 	res, err := b.CallJSON(context.Background(), "scanner.analyze", string(args))

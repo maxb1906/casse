@@ -200,6 +200,7 @@ func run(t *app.Tool) error {
 	defer cancel()
 	h.ctx = ctx
 	h.bridge.SetBaseContext(ctx)
+	defer func() { _ = h.bridge.Close() }()
 	inst, _, _ := pGetModuleHandleW.Call(0)
 	cls, _ := windows.UTF16PtrFromString("CasseEdgeWindow")
 	icon, _, _ := pLoadIconW.Call(inst, uintptr(unsafe.Pointer(windows.StringToUTF16Ptr("APPICON"))))

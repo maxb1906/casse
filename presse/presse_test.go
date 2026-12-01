@@ -115,6 +115,7 @@ func TestGUIMethods(t *testing.T) {
 	env(t)
 	s, ip, raw, _, _ := bench(t)
 	b := app.NewBridge(Tool(), nil, nil)
+	t.Cleanup(func() { _ = b.Close() })
 	args, _ := json.Marshal(map[string]any{"target": "127.0.0.1", "SNMPPort": s, "IPPPort": ip, "RawPort": raw, "timeout_ms": 800})
 	res, err := b.CallJSON(t.Context(), "probe", string(args))
 	if err != nil || !strings.Contains(res, "presse.supply.low") {

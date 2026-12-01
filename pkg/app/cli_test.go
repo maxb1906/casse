@@ -102,6 +102,7 @@ func TestBridge(t *testing.T) {
 			evCh <- data.(map[string]any)
 		}
 	})
+	t.Cleanup(func() { _ = b.Close() })
 	s, err := b.CallJSON(context.Background(), "echo", `{"a":1}`)
 	if err != nil || s != `"{\"a\":1}"` {
 		t.Fatal(s, err)

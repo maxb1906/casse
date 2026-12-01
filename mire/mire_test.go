@@ -78,6 +78,7 @@ func TestBridgeDecodeAndGamut(t *testing.T) {
 	env(t)
 	raw := corpusRaw(t, "Digital_Dell_DEL4148_5ED10A594046.txt")
 	b := app.NewBridge(Tool(), nil, nil)
+	t.Cleanup(func() { _ = b.Close() })
 	args, _ := json.Marshal(map[string]string{"text": hex.EncodeToString(raw)})
 	res, err := b.CallJSON(context.Background(), "edid.decode", string(args))
 	if err != nil || !strings.Contains(res, "DELL U2419H") {
