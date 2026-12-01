@@ -2,6 +2,7 @@ package discovery
 
 import (
 	"context"
+	"errors"
 	"net"
 	"sort"
 	"strings"
@@ -24,8 +25,8 @@ type MDNSService struct {
 }
 
 type mdnsAcc struct {
-	ptr  map[string]string   // instance → service
-	srv  map[string][2]any   // instance → host, port
+	ptr  map[string]string // instance → service
+	srv  map[string][2]any // instance → host, port
 	txt  map[string]map[string]string
 	addr map[string][]string // host → IPs
 }
@@ -64,7 +65,7 @@ func (a *mdnsAcc) parse(msg []byte, src string) {
 		h, err := p.AnswerHeader()
 		if err != nil {
 			// passer aux sections suivantes
-			if err == dnsmessage.ErrSectionDone {
+			if errors.Is(err, dnsmessage.ErrSectionDone) {
 				break
 			}
 			return
@@ -185,7 +186,7 @@ func BrowseMDNS(ctx context.Context, services []string, wait time.Duration) ([]M
 	if err != nil {
 		return nil, err
 	}
-	defer conn.Close()
+	defer func() { _ = conn.Close() }()
 	dst := &net.UDPAddr{IP: net.IPv4(224, 0, 0, 251), Port: 5353}
 	acc := newAcc()
 	deadline := time.Now().Add(wait)

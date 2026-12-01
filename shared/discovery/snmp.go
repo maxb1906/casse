@@ -206,7 +206,7 @@ type SysInfo struct {
 func (c *SNMPClient) System() (SysInfo, error) {
 	m, err := c.Get("1.3.6.1.2.1.1.1.0", "1.3.6.1.2.1.1.2.0", "1.3.6.1.2.1.1.3.0", "1.3.6.1.2.1.1.4.0", "1.3.6.1.2.1.1.5.0", "1.3.6.1.2.1.1.6.0")
 	if err != nil {
-		return SysInfo{}, fmt.Errorf("%w : %v", ErrNoSNMP, err)
+		return SysInfo{}, fmt.Errorf("%w : %w", ErrNoSNMP, err)
 	}
 	return SysInfo{Descr: m["1.3.6.1.2.1.1.1.0"].Str, ObjectID: m["1.3.6.1.2.1.1.2.0"].Str, UpTime: m["1.3.6.1.2.1.1.3.0"].Int,
 		Contact: m["1.3.6.1.2.1.1.4.0"].Str, Name: m["1.3.6.1.2.1.1.5.0"].Str, Location: m["1.3.6.1.2.1.1.6.0"].Str}, nil

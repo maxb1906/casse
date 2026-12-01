@@ -81,7 +81,7 @@ func ProbeWSD(ctx context.Context, wait time.Duration) ([]WSDDevice, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer conn.Close()
+	defer func() { _ = conn.Close() }()
 	dst := &net.UDPAddr{IP: net.IPv4(239, 255, 255, 250), Port: 3702}
 	if _, err := conn.WriteToUDP(BuildWSDProbe(uuid4()), dst); err != nil {
 		return nil, err

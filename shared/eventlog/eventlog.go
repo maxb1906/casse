@@ -21,7 +21,7 @@ type Event struct {
 	Computer  string            `json:"computer,omitempty"`
 	Channel   string            `json:"channel"`
 	RecordID  uint64            `json:"record_id"`
-	Data      map[string]string `json:"data,omitempty"`  // EventData nommées
+	Data      map[string]string `json:"data,omitempty"`   // EventData nommées
 	Values    []string          `json:"values,omitempty"` // EventData/UserData dans l'ordre
 	Message   string            `json:"message,omitempty"`
 	UserID    string            `json:"user_id,omitempty"`

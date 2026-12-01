@@ -50,7 +50,7 @@ func ProbeTCP(ctx context.Context, hosts []string, ports []int, p Profile, progr
 				mu.Lock()
 				hp := res[j.host]
 				if err == nil {
-					c.Close()
+					_ = c.Close()
 					hp.Open = append(hp.Open, j.port)
 					hp.Alive = true
 					if hp.RTT == 0 || rtt < hp.RTT {
