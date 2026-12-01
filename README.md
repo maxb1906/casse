@@ -90,7 +90,6 @@ make release       # contrôles (zéro réseau, licences) + archives reproductib
 console/ presse/ trame/ mire/ feuillet/   un dossier par outil (cmd/<outil>/main.go, internal/, frontend/, locales)
 pkg/                                      code commun (app, report, safety, i18n, uikit, winapi, eventlog, discovery…)
 internal/alltools/                        tests transversaux des cinq exe
-third_party/webview2/                     fork allégé de go-webview2 (MIT) pour Feuillet sans réseau
 tools/                                    outils de build et de contrôle (winres, zeronet, licensecheck, pack…)
 docs/                                     avancement, décisions, recette, déploiement, cadrage
 ```
