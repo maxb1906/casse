@@ -11,17 +11,16 @@ sauf ce que le technicien exporte.
 | **Presse** (`presse.exe`) | Imprimantes : interrogation SNMP/IPP/PJL, files, ports, spouleur, scan-to (SMB/SMTP), relevés de parc, page de test | Oui (réparations du spouleur) : simulation → confirmation |
 | **Trame** (`trame.exe`) | USB (arbre, bande passante, alimentation, pilotes), ports COM, console série, détection du débit, douchettes | Oui (nettoyage des COM fantômes) : simulation → confirmation |
 | **Mire** (`mire.exe`) | Écrans : EDID, configuration, réinitialisations du pilote graphique, mires de test | Non (lecture seule) |
-| **Feuillet** (`feuillet.exe`) | PDF et bureautique hors ligne : assembler, protéger, compresser, caviarder, vérifier les signatures, PDF/A, OCR | Jamais d'écrasement : chaque sortie est un nouveau fichier |
 
 Chaque outil est **un exe portable autonome** : sans argument il ouvre son interface graphique, avec une
-commande il fonctionne en ligne de commande (scripts, RMM). Feuillet peut être diffusé seul et ne contient
-aucune pile réseau (contrôlé en CI).
+commande il fonctionne en ligne de commande (scripts, RMM). **Feuillet** (PDF et bureautique hors ligne) est
+devenu un produit autonome (dépôt `feuillet`) : la console le lance s'il est présent dans `outils\`.
 
 Disposition livrée (comme Établi et Géomètre) : la console à la racine, les outils dans `outils\` :
 
 ```
 casse.exe
-outils\  presse.exe  trame.exe  mire.exe  feuillet.exe
+outils\  presse.exe  trame.exe  mire.exe  (+ feuillet.exe s'il est présent)
 DEPLOIEMENT.md  LICENSE.txt  THIRD_PARTY_LICENSES.md  SHA256SUMS
 ```
 
@@ -43,7 +42,6 @@ presse.exe probe 10.0.0.25 --html rapport.html --ticket -
 presse.exe local --json -
 trame.exe usb --json usb.json
 mire.exe screens --ticket -
-feuillet.exe merge a.pdf b.pdf -o c.pdf --yes
 ```
 
 `<outil>.exe --help` liste les commandes.
@@ -87,7 +85,7 @@ make release       # contrôles (zéro réseau, licences) + archives reproductib
 ## Arborescence
 
 ```
-console/ presse/ trame/ mire/ feuillet/   un dossier par outil (cmd/<outil>/main.go, internal/, frontend/, locales)
+console/ presse/ trame/ mire/            un dossier par outil (cmd/<outil>/main.go, internal/, frontend/, locales)
 pkg/                                      code commun (app, report, safety, i18n, uikit, winapi, eventlog, discovery…)
 internal/alltools/                        tests transversaux des cinq exe
 tools/                                    outils de build et de contrôle (winres, zeronet, licensecheck, pack…)

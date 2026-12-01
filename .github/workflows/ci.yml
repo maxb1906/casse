@@ -24,8 +24,6 @@ jobs:
         run: make test
       - name: Lint
         run: make lint
-      - name: Contrôle zéro réseau (Feuillet)
-        run: make zeronet
       - name: Licences
         run: make licenses
       - name: Build Windows (amd64, arm64)
@@ -44,17 +42,14 @@ jobs:
       - name: Tests sous Windows (code Windows compilé et exécuté)
         run: go test $(go list ./... | Where-Object { $_ -notmatch '/third_party/' })
         shell: pwsh
-      - name: Fumée CLI (les cinq exe)
+      - name: Fumée CLI (les quatre exe)
         shell: pwsh
         run: |
           go run ./tools/winres -version 0.0.0
           foreach ($t in "console/cmd/casse","presse/cmd/presse","trame/cmd/trame","mire/cmd/mire") {
             go build -tags desktop,production -o ("bin/" + (Split-Path $t -Leaf) + ".exe") ./$t
           }
-          go build -o bin/feuillet.exe ./feuillet/cmd/feuillet
           foreach ($e in Get-ChildItem bin/*.exe) { & $e.FullName --version; if ($LASTEXITCODE -ne 0) { exit 1 } }
           ./bin/mire.exe screens --json - | Out-Null
-          if ($LASTEXITCODE -gt 2) { exit 1 }
-          ./bin/feuillet.exe info feuillet/internal/testdata/simple.pdf
           if ($LASTEXITCODE -gt 2) { exit 1 }
           exit 0  # codes 1–2 attendus (constats) : pwsh renverrait sinon le dernier code de sortie

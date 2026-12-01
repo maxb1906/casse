@@ -8,7 +8,6 @@ import (
 	"testing"
 
 	"github.com/maxb1906/casse/console"
-	"github.com/maxb1906/casse/feuillet"
 	"github.com/maxb1906/casse/mire"
 	"github.com/maxb1906/casse/presse"
 	"github.com/maxb1906/casse/trame"
@@ -25,7 +24,7 @@ var (
 // Toute clé littérale utilisée par une interface (t("…"), data-i18n)
 // existe en FR, NL et EN.
 func TestFrontendKeys(t *testing.T) {
-	tools := []func() *app.Tool{console.Tool, presse.Tool, trame.Tool, mire.Tool, feuillet.Tool}
+	tools := []func() *app.Tool{console.Tool, presse.Tool, trame.Tool, mire.Tool}
 	msgs := map[string]map[string]string{}
 	for _, l := range []string{"fr", "nl", "en"} {
 		msgs[l] = i18n.Default.Messages(l)
@@ -63,7 +62,7 @@ func TestFrontendKeys(t *testing.T) {
 			t.Fatal(werr)
 		}
 	}
-	if total < 200 {
+	if total < 150 { // ~175 depuis le départ de Feuillet (dépôt autonome)
 		t.Fatalf("seulement %d clés trouvées : extraction cassée ?", total)
 	}
 	if len(missing) > 0 {
@@ -86,7 +85,7 @@ func TestCatalogs(t *testing.T) {
 		t.Fatal(m)
 	}
 	// Commandes CLI : résumé traduit pour chaque outil.
-	for _, mk := range []func() *app.Tool{console.Tool, presse.Tool, trame.Tool, mire.Tool, feuillet.Tool} {
+	for _, mk := range []func() *app.Tool{console.Tool, presse.Tool, trame.Tool, mire.Tool} {
 		tool := mk()
 		for _, c := range tool.Commands {
 			for _, lang := range []string{"fr", "nl", "en"} {

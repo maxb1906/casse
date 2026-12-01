@@ -17,8 +17,7 @@ casse.exe                 console : lanceur + bilan du poste en un clic
 outils\
 ├── presse.exe            imprimantes, files, spouleur, scan-to, relevés
 ├── trame.exe             USB, ports COM, série RS-232, douchettes
-├── mire.exe              écrans, EDID, résolution, HDR, mires
-└── feuillet.exe          PDF et bureautique hors ligne
+└── mire.exe              écrans, EDID, résolution, HDR, mires
 DEPLOIEMENT.md
 LICENSE.txt               licence de la suite (GPL-3.0)
 THIRD_PARTY_LICENSES.md   licences des composants tiers
@@ -29,7 +28,7 @@ SHA256SUMS                empreintes des fichiers de l'archive (chemins relatifs
   de l'architecture voulue sur une clé USB ou un partage suffit.
 - Chaque outil fonctionne **seul**. La console Casse lance les outils présents dans `outils\` à côté d'elle
   (ou, à défaut, posés directement à côté d'elle).
-- **Feuillet** est un produit autonome : il peut être distribué seul (feuillet.exe + DEPLOIEMENT.md + LICENSE.txt + THIRD_PARTY_LICENSES.md).
+- **Feuillet** est un produit autonome (dépôt et releases `feuillet`) : posé dans `outils\`, il est lancé par la console (section « Bureautique »).
 
 ### Prérequis
 
@@ -59,9 +58,9 @@ Get-Content .\SHA256SUMS | ForEach-Object {
 }
 ```
 
-Invite de commandes : `certutil -hashfile feuillet.exe SHA256`.
+Invite de commandes : `certutil -hashfile presse.exe SHA256`.
 
-Chaque outil affiche aussi sa propre empreinte : bouton **À propos** dans l'interface, ou `feuillet.exe --version`.
+Chaque outil affiche aussi sa propre empreinte : bouton **À propos** dans l'interface, ou `presse.exe --version`.
 
 ### Builds reproductibles
 
@@ -163,7 +162,6 @@ journal horodaté**. Rien n'est modifié sans confirmation (`--yes` en ligne de 
 | Trame | Processus qui tient un port COM | partiel | ✔ (énumération complète des handles) |
 | Trame | Nettoyage ComDB, suppression de périphériques fantômes, point de restauration | | ✔ |
 | Mire | Écrans, EDID, résolution, HDR, mires, réinitialisations du pilote (journal système) | ✔ | |
-| Feuillet | Toutes les fonctions | ✔ | jamais nécessaire |
 | Casse | Lanceur, bilan du poste | ✔ (les vérifications réservées à l'administrateur sont signalées comme telles) | facultatif |
 
 Exécuter en administrateur : clic droit → **Exécuter en tant qu'administrateur**, ou depuis une invite élevée.
@@ -178,7 +176,6 @@ L'en-tête de chaque outil indique « Sans droits administrateur » / « Adminis
 | Presse | UDP 161 (SNMP v1/v2c/v3), TCP 9100 (RAW/PJL), TCP 631 (IPP/IPPS), TCP 515 (LPD), TCP 80/443 (page web de l'imprimante, test de présence), UDP 5353 (mDNS), UDP 3702 (WS-Discovery), TCP 445 (test scan-to SMB), TCP 25/465/587 (test scan-to SMTP), table ARP locale | Uniquement vers les cibles demandées ou le sous-réseau local. Aucun flux Internet. |
 | Trame | aucun | |
 | Mire | aucun | |
-| **Feuillet** | **aucun** | Garantie vérifiée à chaque build : aucun paquet réseau (`net`, `net/http`, TLS, X.509 de la bibliothèque standard) dans l'arbre de dépendances (`make zeronet`, CI) ; table d'imports PE limitée à `kernel32.dll`. L'interface WebView2 charge une page injectée en mémoire, sans serveur. La vérification des signatures se fait hors ligne (révocation non vérifiée, affiché). |
 | Casse | aucun par elle-même | Le bilan exécute la partie locale de Presse (files, ports configurés). |
 
 ---
@@ -191,11 +188,7 @@ L'en-tête de chaque outil indique « Sans droits administrateur » / « Adminis
 | `presse-data\sauvegardes\` | Sauvegarde du dossier spool avant purge, export de file/port avant suppression | Presse |
 | `trame-data\sauvegardes\` | Export des clés ComDB / périphériques avant nettoyage | Trame |
 | `<outil>-data\webview2\` | Cache du moteur d'affichage WebView2 (supprimable) | tous (GUI) |
-| Dossier choisi par l'utilisateur | Rapports HTML/JSON, dossier d'intervention, fichiers produits par Feuillet | tous |
-
-**Feuillet ne modifie ni n'écrase jamais un fichier** : chaque opération crée un nouveau fichier
-(« rapport - fusion.pdf », puis « rapport - fusion (2).pdf »…), écrit en création exclusive ; une sortie égale à une
-source est refusée. La copie d'un PDF protégé reste protégée par le même mot de passe.
+| Dossier choisi par l'utilisateur | Rapports HTML/JSON, dossier d'intervention | tous |
 
 Contrat v2 des suites : tout reste dans `<outil>-data\` à côté de l'exe (ou dans `--data`, variable `<OUTIL>_DATA`).
 Repli sur `%LOCALAPPDATA%\<outil>-data\` **uniquement** si le support de l'exe est en lecture seule.
@@ -214,7 +207,6 @@ outils\presse.exe local --html rapport.html --ticket -
 outils\presse.exe probe 10.0.0.25 --json -
 outils\trame.exe usb --json usb.json
 outils\mire.exe screens --ticket -
-outils\feuillet.exe merge a.pdf b.pdf -o c.pdf --yes
 casse.exe bilan --out C:\Interventions --ticket -
 ```
 

@@ -6,7 +6,6 @@ require (
 	github.com/maxb1906/releve v1.1.0
 	github.com/maxb1906/socle/v2 v2.0.0
 	github.com/tc-hib/winres v0.3.1
-	golang.org/x/image v0.48.0
 	golang.org/x/sys v0.50.0
 )
 
@@ -40,6 +39,7 @@ require (
 	github.com/wailsapp/go-webview2 v1.0.22 // indirect
 	github.com/wailsapp/wails/v2 v2.17.1 // indirect
 	golang.org/x/crypto v0.59.0 // indirect
+	golang.org/x/image v0.48.0 // indirect
 	golang.org/x/net v0.63.0 // indirect
 	golang.org/x/text v0.44.0 // indirect
 )

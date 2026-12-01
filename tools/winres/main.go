@@ -30,7 +30,6 @@ var tools = []tool{
 	{"presse", "presse", "Presse — diagnostic d'impression", color.NRGBA{176, 58, 46, 255}, drawPrinter},
 	{"trame", "trame", "Trame — inspecteur USB et série", color.NRGBA{30, 125, 50, 255}, drawUSB},
 	{"mire", "mire", "Mire — audit d'écrans", color.NRGBA{88, 50, 140, 255}, drawMonitor},
-	{"feuillet", "feuillet", "Feuillet — boîte à outils PDF hors ligne", color.NRGBA{0, 121, 128, 255}, drawPage},
 }
 
 func main() {
@@ -209,16 +208,4 @@ func drawMonitor(c *canvas) {
 	}
 	c.rect(116, 176, 140, 206, 0, white)
 	c.rect(80, 204, 176, 216, 5, white)
-}
-
-func drawPage(c *canvas) {
-	c.fill(func(x, y float64) bool {
-		return inRoundRect(x, y, 64, 32, 192, 224, 8) && !(x+y > 192+32+44-0 && x > 148 && y < 76)
-	}, white)
-	c.fill(func(x, y float64) bool {
-		return x > 148 && y < 76 && x+y <= 148+76+0 && y > 32 && x < 192 && x+y > 192+32
-	}, shade)
-	for i := 0; i < 5; i++ {
-		c.rect(84, 96+float64(i)*24, 172-float64(i%2)*28, 104+float64(i)*24, 3, color.NRGBA{0, 121, 128, 200})
-	}
 }

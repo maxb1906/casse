@@ -13,16 +13,16 @@ ARCHS       ?= amd64 arm64
 DIST        ?= dist
 SIGN        ?= 0   # étape de signature : désactivée (voir docs/DEPLOIEMENT.md)
 
-PKG_BI      := github.com/maxb1906/casse/pkg/buildinfo
+PKG_BI      := github.com/maxb1906/socle/v2/buildinfo
 LDFLAGS     := -s -w -buildid= -X $(PKG_BI).Version=$(VERSION) -X $(PKG_BI).Commit=$(COMMIT) -X $(PKG_BI).Date=$(DATE)
 GOBUILD     := CGO_ENABLED=0 GOOS=windows $(GO) build -trimpath -buildvcs=false
 
 # Disposition livrée (comme Établi et Géomètre) : casse.exe à la racine,
 # les outils dans outils\.  dossier:cible (relative à windows-<arch>):tags
 TOOLS := console:casse:desktop,production presse:outils/presse:desktop,production \
-         trame:outils/trame:desktop,production mire:outils/mire:desktop,production feuillet:outils/feuillet:
+         trame:outils/trame:desktop,production mire:outils/mire:desktop,production
 
-.PHONY: all deps test lint vet windows release clean zeronet licenses ci winres
+.PHONY: all deps test lint vet windows release clean licenses ci winres
 
 all: test lint windows
 
@@ -49,10 +49,6 @@ lint:
 	$(GOLANGCI) run $(LINTDIRS)
 	GOOS=windows $(GOLANGCI) run $(LINTDIRS)
 
-# Contrôle « zéro réseau » de Feuillet (cadrage §5.4, CLAUDE.md).
-zeronet:
-	$(GO) run ./tools/zeronet
-
 licenses:
 	$(GO) run ./tools/licensecheck
 
@@ -72,7 +68,7 @@ windows: winres
 	done
 	$(GO) run ./tools/pecheck $(DIST)/windows-*/*.exe $(DIST)/windows-*/outils/*.exe
 
-release: clean test vet zeronet licenses windows
+release: clean test vet licenses windows
 	@set -e; cd $(DIST); for arch in $(ARCHS); do \
 	  cp ../LICENSE windows-$$arch/LICENSE.txt; \
 	  cp ../docs/DEPLOIEMENT.md ../THIRD_PARTY_LICENSES.md windows-$$arch/; done; \
@@ -81,7 +77,7 @@ release: clean test vet zeronet licenses windows
 	$(GO) run ./tools/pack -dist $(DIST) -version $(VERSION)
 	@cat $(DIST)/SHA256SUMS
 
-ci: vet test lint zeronet licenses windows
+ci: vet test lint licenses windows
 
 clean:
 	rm -rf $(DIST)

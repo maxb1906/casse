@@ -4,7 +4,7 @@ Suite d'outils Windows portables « Impression, Périphériques & Bureautique de
 Le cahier des charges complet est dans `docs/cadrage/Structure projet.md` : **le lire en entier avant tout travail** et s'y conformer. En cas de doute, ce document fait foi.
 
 ## Objectif
-Un **produit fini et fonctionnel** : quatre exe portables (Presse, Trame, Mire, Feuillet) + la console Casse, **catalogue complet dès la v1** (y compris les fonctions marquées v2 dans le cadrage), interface FR/NL/EN.
+Un **produit fini et fonctionnel** : trois exe portables (Presse, Trame, Mire) + la console Casse (Feuillet est devenu un produit autonome, dépôt `feuillet`, réorganisation des suites), **catalogue complet dès la v1** (y compris les fonctions marquées v2 dans le cadrage), interface FR/NL/EN.
 
 ## Contraintes techniques
 - Go (dernière version stable) + Wails v2, cible `windows/amd64` (et `windows/arm64` si sans coût), compilés **depuis cette devbox Linux ARM64** (compilation croisée).
@@ -12,7 +12,7 @@ Un **produit fini et fonctionnel** : quatre exe portables (Presse, Trame, Mire, 
 - Monorepo `github.com/maxb1906/casse`, arborescence alignée sur la suite Établi (décision D13, elle prime sur la structure `shared/` + `casse/` décrite dans le cadrage) : un dossier par outil à la racine `{console,presse,trame,mire,feuillet}/` (paquet importable + `cmd/<outil>/main.go`), code commun dans le module **`github.com/maxb1906/socle/v2`** (report, safety, i18n, uikit, eventlog, winapi, discovery… ; ex-`pkg/`, `replace ../socle` pendant la réorganisation) partagé avec Géomètre et Établi ; tests transversaux dans `internal/alltools`.
 - Livraison : exe en minuscules, `casse.exe` à la racine et les outils dans `outils\` (comme Établi et Géomètre).
 - Chaque outil fonctionne **seul** (exe autonome) et expose : GUI Wails, mode CLI headless, rapport JSON (schéma partagé versionné), rapport HTML, résumé ticket texte, codes de sortie normalisés.
-- **Feuillet** : aucun import réseau dans son arbre de dépendances, contrôlé par un test en CI (`go list -deps` ne doit contenir ni `net` ni `net/http`). Ne jamais écraser un fichier source.
+- **Feuillet** : dépôt autonome `feuillet` (garantie zéro réseau, `make zeronet` là-bas) ; la console Casse le lance comme exe externe (section « Bureautique »).
 - Licence de la suite : **GPL-3.0** (`LICENSE`, décision D14). Dépendances tierces : uniquement MIT/BSD/Apache/ISC/MPL. **Interdit pour les dépendances : AGPL (MuPDF, Ghostscript), GPL.** Tenir `THIRD_PARTY_LICENSES.md` à jour (`go run ./tools/licensecheck -write`).
 - Lecture seule par défaut ; toute écriture passe par `socle/safety` : simulation → récapitulatif → confirmation → journal horodaté.
 - Pas de signature de code : produire `SHA256SUMS`, builds reproductibles (`-trimpath`, version injectée), pas d'UPX, `docs/DEPLOIEMENT.md` (SmartScreen, Unblock-File, AppLocker par hachage).

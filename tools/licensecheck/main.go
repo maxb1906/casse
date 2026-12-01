@@ -46,7 +46,7 @@ func main() {
 	write := flag.Bool("write", false, "régénère THIRD_PARTY_LICENSES.md")
 	flag.Parse()
 	tags := "desktop,production"
-	cmd := exec.Command("go", "list", "-deps", "-json", "-tags", tags, "./presse/...", "./trame/...", "./mire/...", "./feuillet/...", "./console/...")
+	cmd := exec.Command("go", "list", "-deps", "-json", "-tags", tags, "./presse/...", "./trame/...", "./mire/...", "./console/...")
 	cmd.Env = append(os.Environ(), "GOOS=windows", "GOARCH=amd64", "CGO_ENABLED=0")
 	out, err := cmd.Output()
 	if err != nil {

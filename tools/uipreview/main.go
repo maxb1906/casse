@@ -18,7 +18,6 @@ import (
 	"time"
 
 	"github.com/maxb1906/casse/console"
-	"github.com/maxb1906/casse/feuillet"
 	"github.com/maxb1906/casse/mire"
 	"github.com/maxb1906/casse/presse"
 	"github.com/maxb1906/casse/trame"
@@ -27,11 +26,10 @@ import (
 )
 
 var tools = map[string]func() *app.Tool{
-	"presse":   presse.Tool,
-	"mire":     mire.Tool,
-	"trame":    trame.Tool,
-	"console":  console.Tool,
-	"feuillet": feuillet.Tool,
+	"presse":  presse.Tool,
+	"mire":    mire.Tool,
+	"trame":   trame.Tool,
+	"console": console.Tool,
 }
 
 const shim = `<script>
