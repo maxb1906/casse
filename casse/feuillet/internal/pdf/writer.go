@@ -225,3 +225,9 @@ func (w *Writer) Bytes(opt WriteOptions) ([]byte, error) {
 	err := w.WriteTo(&b, opt)
 	return b.Bytes(), err
 }
+
+// Mapped renvoie l'objet du writer correspondant à un objet source déjà copié.
+func (w *Writer) Mapped(d *Document, src Ref) (Ref, bool) {
+	r, ok := w.copied[d][src.Num]
+	return r, ok
+}
