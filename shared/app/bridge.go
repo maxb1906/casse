@@ -150,7 +150,7 @@ var builtins = map[string]builtin{
 		b.mu.Lock()
 		b.lang = l
 		b.mu.Unlock()
-		return map[string]any{"lang": l, "messages": i18n.Default.Messages(l)}, nil
+		return map[string]any{"lang": l, "messages": i18n.Default.Messages(l), "title": i18n.For(l).T(b.Tool.TitleKey)}, nil
 	},
 	"safety.answer": func(b *Bridge, _ *Context, args json.RawMessage) (any, error) {
 		var a struct {

@@ -205,7 +205,7 @@
     (rep.sections || []).forEach((s) => container.append(sectionView(s)));
     if (rep.actions && rep.actions.length) {
       container.append(el("div", { class: "cx-panel" }, el("h2", null, t("app.journal")),
-        table([{ key: "time", label: "⏱", render: (a) => new Date(a.time).toLocaleTimeString() }, { key: "action", label: "action" }, { key: "phase", label: "phase" }, { key: "target", label: "cible" }, { key: "error", label: "" }], rep.actions)));
+        table([{ key: "time", label: "⏱", render: (a) => new Date(a.time).toLocaleTimeString() }, { key: "action", label: t("app.col.action") }, { key: "phase", label: t("app.col.phase") }, { key: "target", label: t("app.col.target") }, { key: "error", label: "" }], rep.actions)));
     }
   }
 
@@ -264,7 +264,9 @@
     if (top) {
       const sel = el("select", { class: "cx-in", "aria-label": t("app.language"), onchange: async (e) => {
         const r = await call("app.setLang", { lang: e.target.value }); messages = r.messages; Casse.info.lang = r.lang;
-        document.documentElement.lang = r.lang; applyI18n(); if (opts.onLang) opts.onLang(r.lang);
+        document.documentElement.lang = r.lang;
+        if (r.title) { Casse.info.title = r.title; document.title = r.title; const h = top.querySelector("h1"); if (h) h.textContent = r.title; }
+        applyI18n(); if (opts.onLang) opts.onLang(r.lang);
       } }, info.langs.map((l) => el("option", { value: l, selected: l === info.lang }, l.toUpperCase())));
       top.replaceChildren(...[el("div", { class: "cx-logo" }, (opts.letter || info.tool[0]).toUpperCase()), el("h1", null, info.title),
         info.offline ? el("span", { class: "cx-badge off", "data-i18n": "app.offline" }, t("app.offline")) : null,
