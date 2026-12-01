@@ -46,7 +46,6 @@ func (r *Report) Ticket(maxLines int) string {
 		}
 		if shown == room-1 && len(sorted)-shown > 1 {
 			lines = append(lines, fmt.Sprintf(label(r.Language, "and_more"), len(sorted)-shown))
-			shown = len(sorted)
 			break
 		}
 		if shown >= room {

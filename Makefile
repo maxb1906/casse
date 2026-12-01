@@ -1,0 +1,78 @@
+# Makefile — suites (Casse). Compilation croisée depuis Linux (ARM64 ou x86_64)
+# vers Windows, sans cgo. Builds reproductibles : -trimpath, -buildvcs=false,
+# buildid vide, date = date du dernier commit.
+
+SHELL       := /bin/bash
+GO          ?= go
+GOBIN       ?= $(shell $(GO) env GOPATH)/bin
+LINT        ?= $(GOBIN)/golangci-lint
+VERSION     ?= $(shell git describe --tags --match 'v*' --always --dirty 2>/dev/null | sed 's/^v//' || echo 0.0.0-dev)
+COMMIT      ?= $(shell git rev-parse --short=12 HEAD 2>/dev/null || echo inconnu)
+DATE        ?= $(shell git log -1 --format=%cI 2>/dev/null || echo inconnue)
+ARCHS       ?= amd64 arm64
+DIST        ?= dist
+SIGN        ?= 0   # étape de signature : désactivée (voir DEPLOIEMENT.md)
+
+PKG_BI      := suites/shared/buildinfo
+LDFLAGS     := -s -w -buildid= -X $(PKG_BI).Version=$(VERSION) -X $(PKG_BI).Commit=$(COMMIT) -X $(PKG_BI).Date=$(DATE)
+GOBUILD     := CGO_ENABLED=0 GOOS=windows $(GO) build -trimpath -buildvcs=false
+
+# outil:Nom.exe:tags
+TOOLS := console:Casse:desktop,production presse:Presse:desktop,production trame:Trame:desktop,production \
+         mire:Mire:desktop,production feuillet:Feuillet:
+
+.PHONY: all deps test lint vet windows release clean zeronet licenses ci winres
+
+all: test lint windows
+
+deps:
+	$(GO) mod download
+	@test -x $(LINT) || GOFLAGS= $(GO) install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest
+	@command -v wails >/dev/null || GOFLAGS= $(GO) install github.com/wailsapp/wails/v2/cmd/wails@v2.17.1
+	@echo "mingw : inutile (aucun cgo)."
+
+test:
+	$(GO) test ./...
+
+vet:
+	$(GO) vet ./...
+	GOOS=windows $(GO) vet ./...
+
+lint:
+	$(LINT) run ./...
+	GOOS=windows $(LINT) run ./...
+
+# Contrôle « zéro réseau » de Feuillet (cadrage §5.4, CLAUDE.md).
+zeronet:
+	$(GO) run ./tools/zeronet
+
+licenses:
+	$(GO) run ./tools/licensecheck
+
+winres:
+	$(GO) run ./tools/winres -version $(VERSION)
+
+windows: winres
+	@set -e; for arch in $(ARCHS); do \
+	  mkdir -p $(DIST)/windows-$$arch; \
+	  for t in $(TOOLS); do IFS=: read -r pkg name tags <<< "$$t"; \
+	    if [ -d casse/$$pkg/cmd ]; then \
+	      echo "→ $$name.exe ($$arch)"; \
+	      GOARCH=$$arch $(GOBUILD) -tags "$$tags" -ldflags "$(LDFLAGS) -H windowsgui" \
+	        -o $(DIST)/windows-$$arch/$$name.exe ./casse/$$pkg/cmd/*/ ; \
+	    fi; \
+	  done; \
+	done
+	$(GO) run ./tools/pecheck $(DIST)/windows-*/*.exe
+
+release: clean test vet zeronet licenses windows
+	@set -e; cd $(DIST); for arch in $(ARCHS); do \
+	  cp ../DEPLOIEMENT.md ../THIRD_PARTY_LICENSES.md windows-$$arch/ 2>/dev/null || true; done; \
+	  find . -name '*.exe' -o -name '*.md' | LC_ALL=C sort | xargs sha256sum > SHA256SUMS
+	@if [ "$(SIGN)" = "1" ]; then echo "signature : non configurée (voir DEPLOIEMENT.md)"; exit 1; fi
+	@cat $(DIST)/SHA256SUMS
+
+ci: vet test lint zeronet licenses windows
+
+clean:
+	rm -rf $(DIST)

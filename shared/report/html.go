@@ -13,7 +13,7 @@ var reportCSS string
 
 var htmlTpl = template.Must(template.New("r").Funcs(template.FuncMap{
 	"L":    func(r *Report, k string) string { return label(r.Language, k) },
-	"css":  func() template.CSS { return template.CSS(reportCSS) },
+	"css":  func() template.CSS { return template.CSS(reportCSS) }, //nolint:gosec // CSS embarqué, constant
 	"ts":   func(t time.Time) string { return t.Local().Format("2006-01-02 15:04:05") },
 	"sevL": func(r *Report, s Severity) string { return label(r.Language, string(s)) },
 	"keys": func(m map[string]string) []string {
