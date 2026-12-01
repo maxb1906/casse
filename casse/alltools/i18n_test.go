@@ -1,0 +1,96 @@
+package alltools
+
+import (
+	"io/fs"
+	"regexp"
+	"sort"
+	"strings"
+	"testing"
+
+	"suites/casse/console"
+	"suites/casse/feuillet"
+	"suites/casse/mire"
+	"suites/casse/presse"
+	"suites/casse/trame"
+	"suites/shared/app"
+	"suites/shared/i18n"
+	"suites/shared/uikit"
+)
+
+var (
+	reT    = regexp.MustCompile(`\bt\("([a-z0-9_.-]+)"`)
+	reData = regexp.MustCompile(`data-i18n="([a-z0-9_.-]+)"`)
+)
+
+// Toute clé littérale utilisée par une interface (t("…"), data-i18n)
+// existe en FR, NL et EN.
+func TestFrontendKeys(t *testing.T) {
+	tools := []func() *app.Tool{console.Tool, presse.Tool, trame.Tool, mire.Tool, feuillet.Tool}
+	msgs := map[string]map[string]string{}
+	for _, l := range []string{"fr", "nl", "en"} {
+		msgs[l] = i18n.Default.Messages(l)
+	}
+	missing := map[string]bool{}
+	total := 0
+	for _, mk := range tools {
+		tool := mk()
+		fsys := uikit.Merge(tool.Assets)
+		_ = fs.WalkDir(fsys, ".", func(p string, d fs.DirEntry, err error) error {
+			if err != nil || d.IsDir() || !(strings.HasSuffix(p, ".js") || strings.HasSuffix(p, ".html")) {
+				return nil
+			}
+			b, _ := fs.ReadFile(fsys, p)
+			for _, re := range []*regexp.Regexp{reT, reData} {
+				for _, m := range re.FindAllStringSubmatch(string(b), -1) {
+					k := m[1]
+					if strings.HasSuffix(k, ".") { // préfixe de clé dynamique
+						continue
+					}
+					total++
+					for l, mm := range msgs {
+						if _, ok := mm[k]; !ok {
+							missing[tool.ID+" "+p+" : "+k+" ("+l+")"] = true
+						}
+					}
+				}
+			}
+			return nil
+		})
+	}
+	if total < 200 {
+		t.Fatalf("seulement %d clés trouvées : extraction cassée ?", total)
+	}
+	if len(missing) > 0 {
+		var l []string
+		for k := range missing {
+			l = append(l, k)
+		}
+		sort.Strings(l)
+		t.Fatalf("%d clés manquantes :\n%s", len(l), strings.Join(l, "\n"))
+	}
+	t.Logf("%d usages de clés vérifiés dans les 5 interfaces", total)
+}
+
+// Catalogues complets et formats cohérents, toutes suites chargées ensemble.
+func TestCatalogs(t *testing.T) {
+	if m := i18n.Default.Missing(); len(m) > 0 {
+		t.Fatal(m)
+	}
+	if m := i18n.Default.FormatMismatch(); len(m) > 0 {
+		t.Fatal(m)
+	}
+	// Commandes CLI : résumé traduit pour chaque outil.
+	for _, mk := range []func() *app.Tool{console.Tool, presse.Tool, trame.Tool, mire.Tool, feuillet.Tool} {
+		tool := mk()
+		for _, c := range tool.Commands {
+			for _, lang := range []string{"fr", "nl", "en"} {
+				if _, ok := i18n.Default.Messages(lang)[c.Summary]; !ok {
+					t.Errorf("%s %s : %s absent (%s)", tool.ID, c.Name, c.Summary, lang)
+				}
+			}
+		}
+		if _, ok := i18n.Default.Messages("nl")[tool.TitleKey]; !ok {
+			t.Errorf("titre %s", tool.TitleKey)
+		}
+	}
+}
