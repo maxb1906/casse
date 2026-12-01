@@ -20,8 +20,12 @@ func (r *Report) Ticket(maxLines int) string {
 	}
 	lines = append(lines, fmt.Sprintf("[%s/%s %s] %s — %s — %s",
 		r.Suite, r.Tool, r.ToolVersion, r.Title, r.Host.Name, r.StartedAt.Local().Format("2006-01-02 15:04")))
-	lines = append(lines, fmt.Sprintf("%s : %s %d · %s %d · %s %d · %s %d",
-		label(r.Language, "summary"),
+	colon := ": "
+	if r.Language == "fr" {
+		colon = " : " // typographie française
+	}
+	lines = append(lines, fmt.Sprintf("%s%s%s %d · %s %d · %s %d · %s %d",
+		label(r.Language, "summary"), colon,
 		label(r.Language, "critical"), c[SevCritical],
 		label(r.Language, "problem"), c[SevProblem],
 		label(r.Language, "warning"), c[SevWarning],
@@ -62,16 +66,16 @@ func (r *Report) Ticket(maxLines int) string {
 		shown++
 	}
 	if len(r.Limits) > 0 {
-		lines = append(lines, oneLine(label(r.Language, "limits")+" : "+strings.Join(r.Limits, " ; "), 200))
+		lines = append(lines, oneLine(label(r.Language, "limits")+colon+strings.Join(r.Limits, " ; "), 200))
 	}
 	if len(all) == 0 {
 		lines = append(lines, "- "+label(r.Language, "none"))
 	}
 	// Compléments factuels pour atteindre 5 lignes minimum.
 	extra := []string{
-		fmt.Sprintf("%s : %s (%s)", label(r.Language, "host"), r.Host.Name, r.Host.OS),
-		fmt.Sprintf("%s : %s %s", label(r.Language, "elevated"), label(r.Language, map[bool]string{true: "yes", false: "no"}[r.Host.Elevated]), ""),
-		fmt.Sprintf("%s : %s", label(r.Language, "finished"), r.FinishedAt.Local().Format("2006-01-02 15:04:05")),
+		fmt.Sprintf("%s%s%s (%s)", label(r.Language, "host"), colon, r.Host.Name, r.Host.OS),
+		fmt.Sprintf("%s%s%s", label(r.Language, "elevated"), colon, label(r.Language, map[bool]string{true: "yes", false: "no"}[r.Host.Elevated])),
+		fmt.Sprintf("%s%s%s", label(r.Language, "finished"), colon, r.FinishedAt.Local().Format("2006-01-02 15:04:05")),
 	}
 	for i := 0; len(lines) < 5 && i < len(extra); i++ {
 		lines = append(lines, strings.TrimSpace(extra[i]))

@@ -1,7 +1,20 @@
 <!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="uikit/casse.css"><title>Casse</title></head>
-<body><header class="cx-top"></header><main class="cx-main" id="main"></main>
+<link rel="stylesheet" href="uikit/casse.css"><title>Casse</title>
+<style>
+.co-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.co-card { display: flex; flex-direction: column; gap: 8px; margin: 0; }
+.co-card h3 { margin: 0; font-size: 18px; }
+.co-card .cx-mut { flex: 1; }
+.co-steps { list-style: none; padding: 0; margin: 8px 0; display: flex; gap: 18px; flex-wrap: wrap; }
+.co-steps li { display: flex; gap: 6px; align-items: center; }
+.co-ticket { width: 100%; min-height: 9em; font-family: var(--mono, monospace); }
+details.co-child > summary { cursor: pointer; font-weight: 600; padding: 8px 0; font-size: 16px; }
+</style></head>
+<body>
+<header class="cx-top"></header>
+<nav class="cx-tabs" id="tabs"></nav>
+<main class="cx-main" id="main"></main>
 <script src="uikit/casse.js"></script>
-<script>Casse.init({letter:"C"});</script>
+<script src="app.js"></script>
 </body></html>

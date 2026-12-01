@@ -5,7 +5,7 @@
 
 ## État courant
 
-- **Phase en cours :** 5 — Console Casse (phases 1 Presse, 2 Trame, 3 Mire, 4 Feuillet terminées côté code ; validations Windows dans TESTS_WINDOWS.md)
+- **Phase en cours :** 6 — Durcissement et release (phases 1 à 5 terminées côté code ; validations Windows dans TESTS_WINDOWS.md)
 - **Dernière mise à jour :** 2026-12-01
 
 ---
@@ -180,10 +180,10 @@
 
 **Critère de fin :** dossier d'intervention généré sur une VM Windows.
 
-- [ ] 5.1 Lanceur des 4 outils (exe voisins), section Bureautique pour Feuillet
-- [ ] 5.2 Bilan en un clic : Presse + Trame + Mire en bibliothèque → dossier HTML + JSON unique
-- [ ] 5.3 Résumé ticket 5–10 lignes
-- [~] 5.4 Validation sur VM Windows
+- [x] 5.1 Lanceur des 4 outils (exe voisins, version lue dans la ressource VERSIONINFO sans exécuter l'outil, SHA-256 pour AppLocker), section « Bureautique » pour Feuillet — `casse/console/launcher.go` ; test : `TestSiblings`, `TestToolsCommand`
+- [x] 5.2 Bilan en un clic : Presse + Trame + Mire en bibliothèque, en parallèle, panne d'un outil isolée → dossier HTML + JSON unique (rapports enfants), enregistré sans écrasement — `casse/console/bilan.go` ; test : `TestBilanCLI` (`casse bilan --out DOSSIER`)
+- [x] 5.3 Résumé ticket 5–10 lignes (constats des trois outils, préfixés par l'outil) — `shared/report/ticket.go` ; test : `TestBilanCLI`
+- [~] 5.4 Validation sur VM Windows → TESTS_WINDOWS C1–C6
 
 ## Phase 6 — Durcissement et release
 
@@ -223,6 +223,8 @@
 - Feuillet : OCR testé avec un faux tesseract (format TSV réel) ; validation avec Tesseract 5 réel → TESTS_WINDOWS F12.
 - Feuillet : glisser-déposer reçu via WM_DROPFILES sur la fenêtre hôte ; le contrôle WebView2 peut intercepter le dépôt sur la zone de page (bouton « Ajouter des fichiers… » toujours disponible) → TESTS_WINDOWS F3.
 - Feuillet : le paquet standard `syscall` déclare paresseusement ws2_32/dnsapi/iphlpapi (chaînes présentes dans l'exe) ; aucune fonction réseau n'est appelée, la table d'imports ne contient que kernel32 → vérification Process Monitor TESTS_WINDOWS F14.
+- Console : `launch` démarre l'exe voisin sans attendre ; l'exe doit se trouver dans le même dossier que Casse.exe (pas de recherche ailleurs).
+- Console : le bilan exécute Presse/Trame/Mire en bibliothèque, sans élévation par défaut ; les vérifications réservées à l'administrateur sont signalées par chaque outil.
 
 ## Journal des sessions
 
@@ -246,3 +248,5 @@
   (X.509/CMS maison, liste UE), caviardage vérifié, PDF/A-2b, OCR Tesseract facultatif, outil complet CLI + GUI. Hôte GUI sans réseau :
   fork WebView2 + `shared/winlite` (D11). Rapport HTML réécrit sans html/template. `make test`/`lint`/`vet`/`zeronet`/`windows` OK.
   Critère de fin atteint (corpus PDF + zéro réseau). Prochaine étape : phase 5 Console.
+- 2026-12-01 (suite) : phase 5 Console : lanceur (version PE, SHA-256), bilan parallèle en dossier d'intervention HTML + JSON,
+  ticket 5–10 lignes, CLI `casse bilan --out`, `casse tools`, `casse launch`. UI vérifiée via uipreview. Prochaine étape : phase 6.

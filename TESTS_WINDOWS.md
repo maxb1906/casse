@@ -111,6 +111,19 @@ Matériel utile : écran 4K 144 Hz HDR (DP + HDMI), câble HDMI 1.4, adaptateur 
 | M13 | Mire « saut d'images » sur écran 144 Hz | Fréquence mesurée ≈ 144 Hz, aucun saut | ☐ |
 | M14 | `mire export-edid --out .` puis `mire edid fichier.bin` | EDID exporté et redécodé identique | ☐ |
 
+## Console Casse
+
+Préparation : les cinq exe dans un même dossier (ex. `C:\Outils\Casse\`), une imprimante réseau installée, une clé USB-série, deux écrans.
+
+| # | Vérification | Attendu | État |
+|---|---|---|---|
+| C1 | Lancer Casse.exe | Onglet Outils : 4 cartes (Diagnostic : Presse, Trame, Mire ; Bureautique : Feuillet), versions affichées | ☐ |
+| C2 | Bouton « Ouvrir » de chaque carte | L'outil s'ouvre dans sa propre fenêtre ; Casse reste utilisable | ☐ |
+| C3 | Retirer Trame.exe du dossier puis relancer | Carte Trame « non livré » avec chemin attendu ; `Casse.exe tools` → code 1 et constat | ☐ |
+| C4 | Onglet Bilan du poste → « Lancer le bilan » (sans puis avec élévation) | Trois états qui passent à « terminé » ; ticket 5–10 lignes ; constats Presse/Trame/Mire dans les rapports dépliables | ☐ |
+| C5 | « Enregistrer le dossier » vers un dossier, deux fois | Deux paires HTML + JSON, la seconde suffixée « (2) » ; HTML lisible hors ligne, sans script | ☐ |
+| C6 | `Casse.exe bilan --out . --ticket -` dans cmd | Dossier écrit, ticket dans la console, code de sortie selon la gravité la plus haute | ☐ |
+
 ## Feuillet
 
 Matériel utile : VM Windows 10 et 11 **sans réseau** (carte désactivée), Process Monitor (Sysinternals), un PDF signé avec une carte eID belge, un PDF scanné, Tesseract 5 (UB Mannheim, licence Apache-2.0) copié dans `tesseract\` à côté de Feuillet.exe.
