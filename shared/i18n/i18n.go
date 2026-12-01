@@ -1,0 +1,222 @@
+// Package i18n fournit les catalogues FR/NL/EN embarqués des suites. Chaque
+// outil enregistre ses propres fichiers <langue>.json ; le paquet fournit
+// les chaînes communes (shared/i18n/locales). Langue de repli : anglais.
+package i18n
+
+import (
+	"embed"
+	"encoding/json"
+	"fmt"
+	"io/fs"
+	"os"
+	"path"
+	"sort"
+	"strings"
+	"sync"
+)
+
+// Supported liste les langues prises en charge, dans l'ordre d'affichage.
+var Supported = []string{"fr", "nl", "en"}
+
+// Fallback est la langue de repli.
+const Fallback = "en"
+
+//go:embed locales/*.json
+var commonFS embed.FS
+
+// Bundle contient les messages par langue.
+type Bundle struct {
+	mu   sync.RWMutex
+	msgs map[string]map[string]string
+	src  map[string]string // clé → origine (pour diagnostics de complétude)
+}
+
+// NewBundle crée un catalogue vide.
+func NewBundle() *Bundle {
+	return &Bundle{msgs: map[string]map[string]string{}, src: map[string]string{}}
+}
+
+// Default est le catalogue global, préchargé avec les chaînes communes.
+var Default = func() *Bundle {
+	b := NewBundle()
+	if err := b.Load(commonFS, "locales", "shared"); err != nil {
+		panic(err)
+	}
+	return b
+}()
+
+// Load charge <dir>/<langue>.json pour chaque langue prise en charge.
+// Un fichier manquant est une erreur : chaque catalogue doit exister dans les 3 langues.
+func (b *Bundle) Load(fsys fs.FS, dir, origin string) error {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	for _, lang := range Supported {
+		data, err := fs.ReadFile(fsys, path.Join(dir, lang+".json"))
+		if err != nil {
+			return fmt.Errorf("i18n %s: %w", origin, err)
+		}
+		var m map[string]string
+		if err := json.Unmarshal(data, &m); err != nil {
+			return fmt.Errorf("i18n %s/%s.json: %w", origin, lang, err)
+		}
+		if b.msgs[lang] == nil {
+			b.msgs[lang] = map[string]string{}
+		}
+		for k, v := range m {
+			b.msgs[lang][k] = v
+			b.src[k] = origin
+		}
+	}
+	return nil
+}
+
+// MustLoad charge un catalogue dans Default et panique en cas d'erreur
+// (catalogues embarqués : une erreur est un défaut de construction).
+func MustLoad(fsys fs.FS, dir, origin string) {
+	if err := Default.Load(fsys, dir, origin); err != nil {
+		panic(err)
+	}
+}
+
+// T traduit une clé ; args est passé à fmt.Sprintf si non vide.
+// Clé inconnue : repli anglais puis la clé elle-même (visible, jamais vide).
+func (b *Bundle) T(lang, key string, args ...any) string {
+	b.mu.RLock()
+	s, ok := b.msgs[lang][key]
+	if !ok {
+		s, ok = b.msgs[Fallback][key]
+	}
+	b.mu.RUnlock()
+	if !ok {
+		s = key
+	}
+	if len(args) > 0 {
+		return fmt.Sprintf(s, args...)
+	}
+	return s
+}
+
+// Messages renvoie une copie des messages d'une langue (envoyée au frontend),
+// complétée par le repli anglais.
+func (b *Bundle) Messages(lang string) map[string]string {
+	b.mu.RLock()
+	defer b.mu.RUnlock()
+	out := map[string]string{}
+	for k, v := range b.msgs[Fallback] {
+		out[k] = v
+	}
+	for k, v := range b.msgs[lang] {
+		out[k] = v
+	}
+	return out
+}
+
+// Missing liste les clés absentes d'au moins une langue, sous la forme
+// "langue:clé (origine)". Utilisé par le test de complétude.
+func (b *Bundle) Missing() []string {
+	b.mu.RLock()
+	defer b.mu.RUnlock()
+	all := map[string]bool{}
+	for _, m := range b.msgs {
+		for k := range m {
+			all[k] = true
+		}
+	}
+	var miss []string
+	for k := range all {
+		for _, l := range Supported {
+			if v, ok := b.msgs[l][k]; !ok || strings.TrimSpace(v) == "" {
+				miss = append(miss, l+":"+k+" ("+b.src[k]+")")
+			}
+		}
+	}
+	sort.Strings(miss)
+	return miss
+}
+
+// FormatMismatch liste les clés dont le nombre de verbes fmt diffère entre langues.
+func (b *Bundle) FormatMismatch() []string {
+	b.mu.RLock()
+	defer b.mu.RUnlock()
+	var bad []string
+	for k, ref := range b.msgs[Fallback] {
+		n := countVerbs(ref)
+		for _, l := range Supported {
+			if v, ok := b.msgs[l][k]; ok && countVerbs(v) != n {
+				bad = append(bad, l+":"+k)
+			}
+		}
+	}
+	sort.Strings(bad)
+	return bad
+}
+
+func countVerbs(s string) int {
+	n := 0
+	for i := 0; i < len(s)-1; i++ {
+		if s[i] == '%' {
+			if s[i+1] == '%' {
+				i++
+				continue
+			}
+			n++
+		}
+	}
+	return n
+}
+
+// Normalize ramène un code de langue quelconque (fr-BE, nl_BE.UTF-8…) à une
+// langue prise en charge, ou "" si inconnue.
+func Normalize(s string) string {
+	s = strings.ToLower(strings.TrimSpace(s))
+	if len(s) < 2 {
+		return ""
+	}
+	p := s[:2]
+	for _, l := range Supported {
+		if p == l {
+			return l
+		}
+	}
+	return ""
+}
+
+// Detect choisit la langue : variable CASSE_LANG, langue de l'interface
+// Windows, LANG/LC_ALL, puis repli.
+func Detect() string {
+	if l := Normalize(os.Getenv("CASSE_LANG")); l != "" {
+		return l
+	}
+	if l := systemLang(); l != "" {
+		return l
+	}
+	for _, v := range []string{"LC_ALL", "LC_MESSAGES", "LANG"} {
+		if l := Normalize(os.Getenv(v)); l != "" {
+			return l
+		}
+	}
+	return Fallback
+}
+
+// Localizer associe une langue à un catalogue.
+type Localizer struct {
+	Lang   string
+	Bundle *Bundle
+}
+
+// For crée un Localizer sur Default.
+func For(lang string) Localizer {
+	if Normalize(lang) == "" {
+		lang = Fallback
+	}
+	return Localizer{Lang: Normalize(lang), Bundle: Default}
+}
+
+// T traduit.
+func (l Localizer) T(key string, args ...any) string {
+	b := l.Bundle
+	if b == nil {
+		b = Default
+	}
+	return b.T(l.Lang, key, args...)
+}
