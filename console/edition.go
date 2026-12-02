@@ -21,7 +21,7 @@ func Edition(version string) *edition.Edition {
 	return &edition.Edition{
 		ID: edition.Casse, Name: "Casse", Dir: "Casse",
 		Kind:     suite.T3("Dépannage", "Probleemoplossing", "Troubleshooting"),
-		Subtitle: suite.T3("Dépannage du poste : impression, périphériques, écrans, réseau, lenteurs, matériel", "Probleemoplossing op de pc: afdrukken, randapparatuur, schermen, netwerk, traagheid, hardware", "Workstation troubleshooting: printing, peripherals, displays, network, slowness, hardware"),
+		Subtitle: suite.T3("Suite de dépannage — impression, périphériques, écrans, connectivité, trafic, matériel, lenteurs", "Suite voor probleemoplossing — afdrukken, randapparatuur, schermen, connectiviteit, verkeer, hardware, traagheid", "Troubleshooting suite — printing, peripherals, displays, connectivity, traffic, hardware, slowness"),
 		Accent:   "#2c5d8f",
 		Tools:    []string{"presse", "trame", "mire", "loupe", "jalon", "tamis", "rodage"},
 		Profiles: sub,

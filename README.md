@@ -1,56 +1,70 @@
-# Casse — suite « Impression, Périphériques & Bureautique de Terrain »
+# Casse
 
-Trousse du technicien de terrain pour les imprimantes, scanners, périphériques USB/série, écrans et PDF.
-Diagnostic factuel en quelques minutes et rapport prêt à coller dans le ticket. Licence GPL-3.0, interface
-française, néerlandaise et anglaise, aucune télémétrie : hors ligne par défaut, aucune donnée ne quitte le poste
-sauf ce que le technicien exporte.
+**Suite de dépannage — impression, périphériques, écrans, connectivité, trafic, matériel, lenteurs.**
 
-| Outil | Rôle | Écrit sur le poste ? |
-|---|---|---|
-| **Casse** (`casse.exe`) | Console : lance les outils, bilan du poste en un clic (Presse, Trame, Mire), dossier d'intervention HTML + JSON, ticket | Non |
-| **Presse** (`presse.exe`) | Imprimantes : interrogation SNMP/IPP/PJL, files, ports, spouleur, scan-to (SMB/SMTP), relevés de parc, page de test | Oui (réparations du spouleur) : simulation → confirmation |
-| **Trame** (`trame.exe`) | USB (arbre, bande passante, alimentation, pilotes), ports COM, console série, détection du débit, douchettes | Oui (nettoyage des COM fantômes) : simulation → confirmation |
-| **Mire** (`mire.exe`) | Écrans : EDID, configuration, réinitialisations du pilote graphique, mires de test | Non (lecture seule) |
+**Français** · [English](README.en.md) · [Nederlands](README.nl.md)
 
-Chaque outil est **un exe portable autonome** : sans argument il ouvre son interface graphique, avec une
-commande il fonctionne en ligne de commande (scripts, RMM). **Feuillet** (PDF et bureautique hors ligne) est
-devenu un produit autonome (dépôt `feuillet`) : la console le lance s'il est présent dans `outils\`.
+Casse répond à « **pourquoi ça ne marche pas ?** » : un symptôme, devant l'utilisateur, sur le poste. La console
+`casse.exe` lance un **bilan en un clic** et produit un dossier d'intervention avec un **résumé ticket** prêt à
+coller ; les petites réparations passent par un garde-fou (simulation → confirmation → journal). Licence GPL-3.0,
+interface française, néerlandaise et anglaise, aucune télémétrie.
 
-Disposition livrée (comme Établi et Géomètre) : la console à la racine, les outils dans `outils\` :
+> **Réorganisation des suites (décembre 2026)** : Jalon, Tamis et Rodage (de Géomètre) et Loupe (d'Établi) rejoignent
+> Casse ; Feuillet devient un [produit autonome](https://github.com/maxb1906/feuillet). La console est l'**édition
+> Dépannage** du moteur commun aux trois suites ([`socle/console`](https://github.com/maxb1906/socle)) ; les suites
+> sœurs sont [Géomètre](https://github.com/maxb1906/geometre) (audit) et [Établi](https://github.com/maxb1906/etabli)
+> (intervention).
+
+| Outil | Rôle | Dépôt | Écrit sur le poste ? |
+|---|---|---|---|
+| **Casse** (`casse.exe`) | Console : bilans en un clic, suivi en direct, dossier d'intervention (synthèse, ticket, rapports), outils, Feuillet hors bilan | ce dépôt | Non |
+| **Presse** (`presse.exe`) | Imprimantes : SNMP/IPP/PJL, files, ports, spouleur, scan-to, relevés de parc, page de test | ce dépôt | Oui (réparations du spouleur), sous garde-fou |
+| **Trame** (`trame.exe`) | USB, ports COM, console série, détection du débit, douchettes | ce dépôt | Oui (COM fantômes), sous garde-fou |
+| **Mire** (`mire.exe`) | Écrans : EDID, configuration, réinitialisations du pilote graphique, mires de test | ce dépôt | Non |
+| **Loupe** | Lenteurs au démarrage et à l'ouverture de session, écrans bleus, consommation, énergie | [loupe](https://github.com/maxb1906/loupe) | Non |
+| **Jalon** | Connectivité couche par couche (DNS, TCP, TLS, HTTP, proxy…) | [jalon](https://github.com/maxb1906/jalon) | Non |
+| **Tamis** | Trafic réseau : métadonnées utiles au diagnostic et à la sécurité | [tamis](https://github.com/maxb1906/tamis) | Non |
+| **Rodage** | Matériel : inventaire, santé, tests de charge et de stabilité | [rodage](https://github.com/maxb1906/rodage) | Non (tests de charge confirmés) |
+
+## Bilans de la console
+
+| Bilan | Outils (ordre) |
+|---|---|
+| **Bilan poste de travail** | Presse → Trame → Mire |
+| **Poste lent / instable** | Loupe → Rodage (inventaire, sans charge) |
+| **Réseau / « Internet ne marche pas »** | Jalon (passerelle, DNS, sites métier) → Tamis (capture 5 min) |
+| **Impression** | Presse complet (+ balayage d'une plage : `--param presse.plage=10.0.0.0/24`) |
+| **Matériel / stabilité** | Rodage inventaire + test de charge (local, confirmation explicite) |
+
+Diagnostic **local** par défaut : la console refuse une cible distante, sauf profil qui l'autorise.
+Les outils d'une autre suite présents dans `outils\` sont utilisables (bundle `suite-complete`).
+
+## Démarrage
+
+Téléchargez `casse-suite_<version>_windows_amd64.zip` (ou `arm64`), vérifiez-le avec `SHA256SUMS`, décompressez :
 
 ```
-casse.exe
-outils\  presse.exe  trame.exe  mire.exe  (+ feuillet.exe s'il est présent)
-DEPLOIEMENT.md  LICENSE.txt  THIRD_PARTY_LICENSES.md  SHA256SUMS
+Casse\
+  casse.exe
+  outils\manifest.json   outils\amd64\*.exe   outils\arm64\*.exe
+  casse-data\            (créé à l'usage : configuration, profils, dossiers d'intervention, journal)
 ```
 
-Téléchargement : [Releases](https://github.com/maxb1906/casse/releases), une archive par architecture
-(`windows-amd64`, `windows-arm64`). Les exe ne sont pas signés : vérifier l'empreinte puis lire
-[docs/DEPLOIEMENT.md](docs/DEPLOIEMENT.md) (SmartScreen, `Unblock-File`, AppLocker/WDAC par hachage).
-
-## Démarrage rapide
+Double-cliquez sur `casse.exe` (la fenêtre s'ouvre, la console noire disparaît). En ligne de commande :
 
 ```bat
-REM Interface graphique de la console
-casse.exe
-
-REM Bilan du poste en une commande (dossier d'intervention + ticket)
-casse.exe bilan --out C:\Interventions --ticket -
-
-cd outils
-presse.exe probe 10.0.0.25 --html rapport.html --ticket -
-presse.exe local --json -
-trame.exe usb --json usb.json
-mire.exe screens --ticket -
+casse run --profile bilan-poste-travail --target local
+casse profiles          casse tools --verify          casse dossiers          casse launch feuillet
+outils\amd64\presse.exe probe 10.0.0.25 --html rapport.html --ticket -
 ```
 
-`<outil>.exe --help` liste les commandes.
+Les exe ne sont pas signés : lire [docs/DEPLOIEMENT.md](docs/DEPLOIEMENT.md) (SmartScreen, `Unblock-File`, AppLocker/WDAC par hachage).
 
-## Contrat commun
+## Contrat commun (socle v2)
 
-```
-<outil>.exe <commande> [--json FICHIER|-] [--html FICHIER|-] [--ticket FICHIER|-] [--lang fr|nl|en] [--yes] [--dry-run] [--quiet]
-```
+Chaque outil : interface graphique sans argument, CLI avec une commande, `suite info --json` / `suite run` pour les
+consoles ([CONTRACT.md](https://github.com/maxb1906/socle/blob/main/CONTRACT.md)), `result.json` v2, rapport HTML autonome,
+résumé ticket de 5 à 10 lignes.
 
 | Code | Sens |
 |---|---|
@@ -58,47 +72,43 @@ mire.exe screens --ticket -
 | 1 | Avertissements |
 | 2 | Problèmes |
 | 3 | Erreur d'exécution |
-| 4 | Erreur d'utilisation |
+| 4 | Interrompu |
 | 5 | Droits insuffisants |
-| 6 | Action refusée par l'utilisateur |
+| 6 | Action refusée (confirmation) |
+| 7 | Mauvaise utilisation — **4 avant la 2.0** (`--legacy-exit-codes` rétablit l'ancien code) |
+| 8 | Redémarrage requis |
 
-Rapport JSON au schéma versionné partagé ([pkg/report/schema](pkg/report/schema)), rapport HTML autonome,
-résumé ticket de 5 à 10 lignes.
-
-## Garde-fou d'écriture
-
-Lecture seule par défaut. Toute écriture suit le même cycle (`pkg/safety`) : **simulation** →
-**récapitulatif** → **confirmation** (`--yes` ou bouton) → **journal** horodaté.
+Voir [docs/NOTES_VERSION_2.0.0.md](docs/NOTES_VERSION_2.0.0.md).
 
 ## Compiler
 
-Prérequis : Go (version de `go.mod`), `make`. Aucun cgo ni npm : compilation croisée depuis Linux ou macOS.
+Prérequis : Go (version de `go.mod`), `make`. Aucun cgo ni npm (la fenêtre de la console est dans le socle).
 
 ```sh
-make deps          # golangci-lint, Wails CLI
-make test          # tests unitaires et bancs (SNMP, IPP, 9100, LPD, corpus EDID et PDF)
-make lint vet
-make windows       # dist/windows-{amd64,arm64}/casse.exe + outils/*.exe
-make release       # contrôles (zéro réseau, licences) + archives reproductibles et SHA256SUMS
+make test lint vet
+make windows       # dist/windows-{amd64,arm64}/casse.exe + outils/{presse,trame,mire}.exe
+make release       # contrôles (licences) + archives reproductibles et SHA256SUMS
 ```
+
+Le bundle de la suite (avec Loupe, Jalon, Tamis, Rodage et Feuillet) se construit avec l'outil `bundle` du socle.
 
 ## Arborescence
 
 ```
-console/ presse/ trame/ mire/            un dossier par outil (cmd/<outil>/main.go, internal/, frontend/, locales)
-pkg/                                      code commun (app, report, safety, i18n, uikit, winapi, eventlog, discovery…)
-internal/alltools/                        tests transversaux des cinq exe
-tools/                                    outils de build et de contrôle (winres, zeronet, licensecheck, pack…)
-docs/                                     avancement, décisions, recette, déploiement, cadrage
+console/                 édition Dépannage (catalogue, profils/*.yaml, cmd/casse) du moteur socle/console
+presse/ trame/ mire/     un dossier par outil (cmd/<outil>/main.go, internal/, frontend/, locales)
+internal/alltools/       tests transversaux
+tools/                   build et contrôles (winres, licensecheck, pack, pecheck…)
+docs/                    avancement, décisions, recette, déploiement, cadrage
 ```
+
+Code commun : module [`github.com/maxb1906/socle/v2`](https://github.com/maxb1906/socle).
 
 ## Documentation
 
 - [docs/DEPLOIEMENT.md](docs/DEPLOIEMENT.md) — déploiement sans signature, intégrité, AppLocker/WDAC
 - [docs/RECETTE.md](docs/RECETTE.md) — vérifications manuelles sur VM Windows 10/11
-- [docs/DECISIONS.md](docs/DECISIONS.md) — décisions prises pendant le développement
-- [docs/AVANCEMENT.md](docs/AVANCEMENT.md) — état du projet
-- [docs/cadrage/](docs/cadrage/) — cadrage de la suite
+- [docs/DECISIONS.md](docs/DECISIONS.md) · [docs/AVANCEMENT.md](docs/AVANCEMENT.md) · [docs/cadrage/](docs/cadrage/) (historique)
 
 ## Licence
 
