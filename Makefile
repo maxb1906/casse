@@ -14,7 +14,7 @@ DIST        ?= dist
 SIGN        ?= 0   # étape de signature : désactivée (voir docs/DEPLOIEMENT.md)
 
 PKG_BI      := github.com/maxb1906/socle/v2/buildinfo
-LDFLAGS     := -s -w -buildid= -X $(PKG_BI).Version=$(VERSION) -X $(PKG_BI).Commit=$(COMMIT) -X $(PKG_BI).Date=$(DATE)
+LDFLAGS     := -s -w -buildid= -X $(PKG_BI).Version=$(VERSION) -X $(PKG_BI).Commit=$(COMMIT) -X $(PKG_BI).Date=$(DATE) -X main.version=$(VERSION)
 GOBUILD     := CGO_ENABLED=0 GOOS=windows $(GO) build -trimpath -buildvcs=false
 
 # Disposition livrée (comme Établi et Géomètre) : casse.exe à la racine,
