@@ -26,4 +26,11 @@ Elle sera retirée en 2.1.
 - **Feuillet** devient un produit autonome (dépôt `feuillet`, releases séparées) ; il reste lançable depuis la console s'il est présent.
 - Interface machine `suite info --json` / `suite run` pour Presse, Trame et Mire (pilotage par les consoles, `result.json` v2).
 - Données à côté de l'exe : `<outil>-data\` (journal, sauvegardes, cache WebView2) au lieu de `%LOCALAPPDATA%\Casse\`.
-- Console `casse.exe` reconstruite sur le moteur commun des suites (profils, dossier d'intervention, journal, intégrité).
+- Console `casse.exe` reconstruite sur le moteur commun des suites (édition Dépannage) : bilans en un clic
+  (Bilan poste de travail, Poste lent / instable, Réseau, Impression, Matériel / stabilité), suivi en direct, dossier
+  d'intervention (synthèse HTML/PDF, ticket, rapports, journal chaîné), intégrité des outils par `outils\manifest.json`.
+  **Changements visibles** : `casse.exe bilan --out …` devient `casse.exe run --profile bilan-poste-travail --target local` ;
+  les outils sont livrés dans `outils\<arch>\` (bundle `casse-suite`) ; le distant est désactivé par défaut ; Feuillet
+  s'ouvre depuis l'onglet Outils (section « Hors bilan ») ou `casse.exe launch feuillet`.
+- Presse : pilotes d'impression complétés par la collecte de Relevé (signature) ; nouveau constat « pilote non signé ».
+- Mire : journaux d'événements lus par le lecteur commun des suites.
