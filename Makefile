@@ -61,12 +61,15 @@ windows: winres
 	  for t in $(TOOLS); do IFS=: read -r pkg name tags <<< "$$t"; \
 	    if [ -d $$pkg/cmd ]; then \
 	      echo "→ $$name.exe ($$arch)"; \
-	      GOARCH=$$arch $(GOBUILD) -tags "$$tags" -ldflags "$(LDFLAGS) -H windowsgui" \
+	      gui="-H windowsgui"; [ "$$pkg" = console ] && gui=""; \
+	      GOARCH=$$arch $(GOBUILD) -tags "$$tags" -ldflags "$(LDFLAGS) $$gui" \
 	        -o $(DIST)/windows-$$arch/$$name.exe ./$$pkg/cmd/*/ ; \
 	    fi; \
 	  done; \
 	done
-	$(GO) run ./tools/pecheck $(DIST)/windows-*/*.exe $(DIST)/windows-*/outils/*.exe
+	# casse.exe (moteur commun des consoles) est un exe console qui masque sa
+	# fenêtre au double-clic, comme Géomètre : pecheck ne contrôle que les outils.
+	$(GO) run ./tools/pecheck $(DIST)/windows-*/outils/*.exe
 
 release: clean test vet licenses windows
 	@set -e; cd $(DIST); for arch in $(ARCHS); do \

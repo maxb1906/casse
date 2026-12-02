@@ -1,0 +1,12 @@
+# Poste lent / instable : diagnostic Loupe puis inventaire matériel Rodage (sans charge).
+id: poste-lent
+order: 2
+label: {fr: "Poste lent / instable", nl: "Trage / instabiele pc", en: "Slow / unstable computer"}
+description:
+  fr: "Loupe (démarrage, session, écrans bleus, consommation) puis Rodage (inventaire et état du matériel, sans charge)."
+  nl: "Loupe (opstarten, sessie, blauwe schermen, verbruik) en daarna Rodage (inventaris en toestand van de hardware, zonder belasting)."
+  en: "Loupe (boot, logon, blue screens, resource usage) then Rodage (hardware inventory and health, no load)."
+duration: {min: 120, max: 300}
+steps:
+  - {tool: loupe, profile: diagnostic}
+  - {tool: rodage, profile: info}

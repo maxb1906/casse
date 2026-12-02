@@ -1,0 +1,14 @@
+# Réseau / « Internet ne marche pas » : connectivité puis trafic.
+id: reseau
+order: 3
+label: {fr: "Réseau / « Internet ne marche pas »", nl: "Netwerk / „Internet werkt niet”", en: "Network / \"the Internet is down\""}
+description:
+  fr: "Jalon (passerelle, DNS, sites métier) puis Tamis : capture du trafic pendant 5 minutes et alertes."
+  nl: "Jalon (gateway, DNS, bedrijfssites) en daarna Tamis: verkeer 5 minuten vastleggen, met waarschuwingen."
+  en: "Jalon (gateway, DNS, business sites) then Tamis: 5-minute traffic capture and alerts."
+duration: {min: 360, max: 480}
+steps:
+  - tool: jalon
+    profile: rapide
+    params: {cibles: ["https://www.microsoft.com"]}
+  - {tool: tamis, profile: capture, params: {duree: "5m"}}

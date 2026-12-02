@@ -127,18 +127,20 @@ Matériel utile : écran 4K 144 Hz HDR (DP + HDMI), câble HDMI 1.4, adaptateur 
 | M13 | Mire « saut d'images » sur écran 144 Hz | Fréquence mesurée ≈ 144 Hz, aucun saut | ☐ |
 | M14 | `mire export-edid --out .` puis `mire edid fichier.bin` | EDID exporté et redécodé identique | ☐ |
 
-## Console Casse
+## Console Casse (édition Dépannage du moteur commun)
 
-Préparation : l'archive extraite (ex. `C:\Outils\Casse\` : `casse.exe` + `outils\`), une imprimante réseau installée, une clé USB-série, deux écrans.
+Préparation : bundle `casse-suite` extrait (ex. `C:\Outils\Casse\` : `casse.exe`, `outils\manifest.json`, `outils\amd64\*.exe`), une imprimante réseau installée, une clé USB-série, deux écrans. Pour C7 : `feuillet.exe` dans `outils\amd64\` (bundle `suite-complete`).
 
 | # | Vérification | Attendu | État |
 |---|---|---|---|
-| C1 | Lancer casse.exe | Onglet Outils : 4 cartes (Diagnostic : Presse, Trame, Mire ; Bureautique : Feuillet), versions affichées | ☐ |
-| C2 | Bouton « Ouvrir » de chaque carte | L'outil s'ouvre dans sa propre fenêtre ; Casse reste utilisable | ☐ |
-| C3 | Retirer `outils\trame.exe` puis relancer ; puis le poser à côté de casse.exe (disposition à plat) | Carte Trame « non livré » avec chemin attendu `outils\trame.exe` ; `casse.exe tools` → code 1 et constat ; posé à plat : de nouveau trouvé | ☐ |
-| C4 | Onglet Bilan du poste → « Lancer le bilan » (sans puis avec élévation) | Trois états qui passent à « terminé » ; ticket 5–10 lignes ; constats Presse/Trame/Mire dans les rapports dépliables | ☐ |
-| C5 | « Enregistrer le dossier » vers un dossier, deux fois | Deux paires HTML + JSON, la seconde suffixée « (2) » ; HTML lisible hors ligne, sans script | ☐ |
-| C6 | `casse.exe bilan --out . --ticket -` dans cmd | Dossier écrit, ticket dans la console, code de sortie selon la gravité la plus haute | ☐ |
+| C1 | Double-clic sur casse.exe | Fenêtre « Casse · Dépannage » (accent bleu), la console noire disparaît ; FR / NL / EN | ☐ |
+| C2 | Onglet Outils | Presse, Trame, Mire, Loupe, Jalon, Tamis, Rodage avec versions et état d'intégrité ; outils d'une autre suite présents marqués « outil de la suite … » ; « Ouvrir » ouvre l'interface de l'outil | ☐ |
+| C3 | Bilan « Bilan poste de travail » sur la machine locale | Presse → Trame → Mire, suivi en direct, dossier d'intervention (synthèse HTML/PDF, rapports, ticket) | ☐ |
+| C4 | « Poste lent / instable », « Réseau » (5 min de capture Tamis), « Impression » | Étapes dans l'ordre, outils absents grisés avec la raison | ☐ |
+| C5 | « Matériel / stabilité » | Confirmation explicite (« oui ») ; refus → code 6 en CLI | ☐ |
+| C6 | Cible distante (ex. `casse run --profile bilan-poste-travail --target PC-02`) | Bloqué : « Le distant est désactivé dans cette console » ; code 3 | ☐ |
+| C7 | Onglet Outils, section « Hors bilan » ; `casse launch feuillet` | Feuillet s'ouvre ; absent : « absent de outils\ » | ☐ |
+| C8 | `casse run --profile inconnu` ; `casse --nope` | Code 7 (mauvaise utilisation) | ☐ |
 
 ## Feuillet
 

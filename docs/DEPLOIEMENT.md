@@ -13,7 +13,7 @@ casse-<version>-windows-arm64.zip   PC ARM (Surface Pro X/11, Snapdragon X…) :
 SHA256SUMS                           empreintes des deux archives et de leur contenu
 
 Contenu d'une archive (comme les suites Établi et Géomètre : la console à la racine, les outils dans outils\) :
-casse.exe                 console : lanceur + bilan du poste en un clic
+casse.exe                 console (édition Dépannage du moteur commun des suites) : bilans en un clic, outils, hors bilan
 outils\
 ├── presse.exe            imprimantes, files, spouleur, scan-to, relevés
 ├── trame.exe             USB, ports COM, série RS-232, douchettes
@@ -117,7 +117,7 @@ Test-AppLockerPolicy -XmlPolicy .\Casse-AppLocker.xml -Path .\outils\presse.exe 
 Puis, dans la GPO : **Configuration ordinateur → Stratégies → Paramètres Windows → Paramètres de sécurité →
 Stratégies de contrôle de l'application → AppLocker → Règles de l'exécutable → Importer une stratégie**.
 
-La console Casse affiche les empreintes de tous les outils (onglet Outils, ou `casse.exe tools --html rapport.html`).
+La console Casse affiche les empreintes de tous les outils (onglet Outils, ou `casse.exe tools --verify`).
 
 ### WDAC / App Control for Business
 
@@ -162,7 +162,7 @@ journal horodaté**. Rien n'est modifié sans confirmation (`--yes` en ligne de 
 | Trame | Processus qui tient un port COM | partiel | ✔ (énumération complète des handles) |
 | Trame | Nettoyage ComDB, suppression de périphériques fantômes, point de restauration | | ✔ |
 | Mire | Écrans, EDID, résolution, HDR, mires, réinitialisations du pilote (journal système) | ✔ | |
-| Casse | Lanceur, bilan du poste | ✔ (les vérifications réservées à l'administrateur sont signalées comme telles) | facultatif |
+| Casse | Console : bilans, outils, dossiers d'intervention | ✔ (les vérifications réservées à l'administrateur sont signalées comme telles) | facultatif |
 
 Exécuter en administrateur : clic droit → **Exécuter en tant qu'administrateur**, ou depuis une invite élevée.
 L'en-tête de chaque outil indique « Sans droits administrateur » / « Administrateur ».
@@ -207,7 +207,7 @@ outils\presse.exe local --html rapport.html --ticket -
 outils\presse.exe probe 10.0.0.25 --json -
 outils\trame.exe usb --json usb.json
 outils\mire.exe screens --ticket -
-casse.exe bilan --out C:\Interventions --ticket -
+casse.exe run --profile bilan-poste-travail --target local --yes
 ```
 
 Options communes : `--json FICHIER|-`, `--html FICHIER|-`, `--ticket FICHIER|-`, `--lang fr|nl|en`, `--yes`,

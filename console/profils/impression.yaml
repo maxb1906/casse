@@ -1,0 +1,11 @@
+# Impression : Presse complet (bilan, spouleur détaillé, balayage d'une plage si donnée).
+id: impression
+order: 4
+label: {fr: "Impression", nl: "Afdrukken", en: "Printing"}
+description:
+  fr: "Presse complet : bilan du poste, spouleur détaillé et, si une plage est donnée (presse.plage=…), balayage des imprimantes réseau."
+  nl: "Presse volledig: overzicht van de pc, gedetailleerde spooler en, als een bereik is opgegeven (presse.plage=…), scan van de netwerkprinters."
+  en: "Full Presse: workstation summary, detailed spooler and, when a range is given (presse.plage=…), network printer sweep."
+duration: {min: 60, max: 600}
+steps:
+  - {tool: presse, profile: complet}

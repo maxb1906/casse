@@ -1,0 +1,36 @@
+// Package console est l'édition Dépannage (Casse) du moteur de console
+// commun des suites (github.com/maxb1906/socle/v2/console) : catalogue,
+// profils et marque de Casse. Diagnostic local par défaut (distant
+// désactivé, sauf profil « remote: true »).
+package console
+
+import (
+	"embed"
+	"io/fs"
+
+	"github.com/maxb1906/socle/v2/console/edition"
+	"github.com/maxb1906/socle/v2/suite"
+)
+
+//go:embed profils/*.yaml
+var profils embed.FS
+
+// Edition renvoie l'édition Dépannage (Casse) pour la version donnée.
+func Edition(version string) *edition.Edition {
+	sub, _ := fs.Sub(profils, "profils")
+	return &edition.Edition{
+		ID: edition.Casse, Name: "Casse", Dir: "Casse",
+		Kind:     suite.T3("Dépannage", "Probleemoplossing", "Troubleshooting"),
+		Subtitle: suite.T3("Dépannage du poste : impression, périphériques, écrans, réseau, lenteurs, matériel", "Probleemoplossing op de pc: afdrukken, randapparatuur, schermen, netwerk, traagheid, hardware", "Workstation troubleshooting: printing, peripherals, displays, network, slowness, hardware"),
+		Accent:   "#2c5d8f",
+		Tools:    []string{"presse", "trame", "mire", "loupe", "jalon", "tamis", "rodage"},
+		Profiles: sub,
+		Remote:   false,
+		Launchers: []edition.Launcher{{
+			ID: "feuillet", Tool: "feuillet", Section: "bureautique",
+			Label: suite.T3("Feuillet — PDF et bureautique hors ligne", "Feuillet — pdf en kantoordocumenten offline", "Feuillet — offline PDF and office documents"),
+			Desc:  suite.T3("Produit autonome, lancé s'il est présent dans outils\\.", "Zelfstandig product, gestart als het in outils\\ staat.", "Standalone product, launched when present in outils\\."),
+		}},
+		Version: version,
+	}
+}

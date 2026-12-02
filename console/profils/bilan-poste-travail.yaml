@@ -1,0 +1,13 @@
+# Bilan poste de travail (édition Dépannage) : impression, périphériques et écrans du poste.
+id: bilan-poste-travail
+order: 1
+label: {fr: "Bilan poste de travail", nl: "Overzicht werkplek", en: "Workstation check"}
+description:
+  fr: "Presse (files, ports, spouleur), Trame (USB, ports COM) puis Mire (écrans, pilote graphique) sur le poste."
+  nl: "Presse (wachtrijen, poorten, spooler), Trame (USB, COM-poorten) en daarna Mire (schermen, grafisch stuurprogramma) op de pc."
+  en: "Presse (queues, ports, spooler), Trame (USB, COM ports) then Mire (displays, graphics driver) on the computer."
+duration: {min: 60, max: 180}
+steps:
+  - {tool: presse, profile: bilan}
+  - {tool: trame, profile: bilan}
+  - {tool: mire, profile: bilan}
