@@ -1,0 +1,182 @@
+{
+ "suite": "casse-suite",
+ "stage": "Casse",
+ "consoles": [
+  {
+   "name": "casse",
+   "dir": "..",
+   "build": "make windows VERSION={version}",
+   "files": {
+    "amd64": {
+     "dist/windows-amd64/casse.exe": "casse.exe"
+    },
+    "arm64": {
+     "dist/windows-arm64/casse.exe": "casse.exe"
+    }
+   }
+  }
+ ],
+ "docs": {
+  "LICENSE": "../LICENSE",
+  "README.md": "../README.md",
+  "README.en.md": "../README.en.md",
+  "README.nl.md": "../README.nl.md",
+  "DEPLOIEMENT.md": "../docs/DEPLOIEMENT.md"
+ },
+ "tools": [
+  {
+   "tool": "presse",
+   "dir": "..",
+   "build": "make windows VERSION={version}",
+   "contract": "2",
+   "files": {
+    "amd64": {
+     "dist/windows-amd64/outils/presse.exe": "presse.exe"
+    },
+    "arm64": {
+     "dist/windows-arm64/outils/presse.exe": "presse.exe"
+    }
+   }
+  },
+  {
+   "tool": "trame",
+   "dir": "..",
+   "build": "",
+   "contract": "2",
+   "files": {
+    "amd64": {
+     "dist/windows-amd64/outils/trame.exe": "trame.exe"
+    },
+    "arm64": {
+     "dist/windows-arm64/outils/trame.exe": "trame.exe"
+    }
+   }
+  },
+  {
+   "tool": "mire",
+   "dir": "..",
+   "build": "",
+   "contract": "2",
+   "files": {
+    "amd64": {
+     "dist/windows-amd64/outils/mire.exe": "mire.exe"
+    },
+    "arm64": {
+     "dist/windows-arm64/outils/mire.exe": "mire.exe"
+    }
+   }
+  },
+  {
+   "tool": "loupe",
+   "dir": "../../loupe",
+   "build": "CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -buildvcs=false -tags desktop,production -ldflags '-s -w -X github.com/maxb1906/socle/v2/buildinfo.Version={version} -H windowsgui' -o dist/windows-amd64/loupe.exe . && CGO_ENABLED=0 GOOS=windows GOARCH=arm64 go build -trimpath -buildvcs=false -tags desktop,production -ldflags '-s -w -X github.com/maxb1906/socle/v2/buildinfo.Version={version} -H windowsgui' -o dist/windows-arm64/loupe.exe .",
+   "contract": "2",
+   "files": {
+    "amd64": {
+     "dist/windows-amd64/loupe.exe": "loupe.exe"
+    },
+    "arm64": {
+     "dist/windows-arm64/loupe.exe": "loupe.exe"
+    }
+   }
+  },
+  {
+   "tool": "jalon",
+   "dir": "../../jalon",
+   "build": "CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -buildvcs=false -tags desktop,production -ldflags '-s -w -X github.com/maxb1906/socle/v2/buildinfo.Version={version} -H windowsgui' -o dist/windows-amd64/jalon.exe ./cmd/jalon && CGO_ENABLED=0 GOOS=windows GOARCH=arm64 go build -trimpath -buildvcs=false -tags desktop,production -ldflags '-s -w -X github.com/maxb1906/socle/v2/buildinfo.Version={version} -H windowsgui' -o dist/windows-arm64/jalon.exe ./cmd/jalon",
+   "contract": "2",
+   "files": {
+    "amd64": {
+     "dist/windows-amd64/jalon.exe": "jalon.exe"
+    },
+    "arm64": {
+     "dist/windows-arm64/jalon.exe": "jalon.exe"
+    }
+   }
+  },
+  {
+   "tool": "tamis",
+   "dir": "../../tamis",
+   "build": "CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -buildvcs=false -tags desktop,production -ldflags '-s -w -X github.com/maxb1906/socle/v2/buildinfo.Version={version} -H windowsgui' -o dist/windows-amd64/tamis.exe . && CGO_ENABLED=0 GOOS=windows GOARCH=arm64 go build -trimpath -buildvcs=false -tags desktop,production -ldflags '-s -w -X github.com/maxb1906/socle/v2/buildinfo.Version={version} -H windowsgui' -o dist/windows-arm64/tamis.exe .",
+   "contract": "2",
+   "files": {
+    "amd64": {
+     "dist/windows-amd64/tamis.exe": "tamis.exe"
+    },
+    "arm64": {
+     "dist/windows-arm64/tamis.exe": "tamis.exe"
+    }
+   }
+  },
+  {
+   "tool": "rodage",
+   "dir": "../../rodage",
+   "build": "CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -buildvcs=false -tags desktop,production -ldflags '-s -w -X github.com/maxb1906/socle/v2/buildinfo.Version={version}' -o dist/windows-amd64/rodage-cli.exe ./cmd/rodage-cli && CGO_ENABLED=0 GOOS=windows GOARCH=arm64 go build -trimpath -buildvcs=false -tags desktop,production -ldflags '-s -w -X github.com/maxb1906/socle/v2/buildinfo.Version={version}' -o dist/windows-arm64/rodage-cli.exe ./cmd/rodage-cli",
+   "contract": "2",
+   "files": {
+    "amd64": {
+     "dist/windows-amd64/rodage-cli.exe": "rodage-cli.exe"
+    },
+    "arm64": {
+     "dist/windows-arm64/rodage-cli.exe": "rodage-cli.exe"
+    }
+   }
+  },
+  {
+   "tool": "diapason",
+   "dir": "../../nouveaux/diapason",
+   "build": "CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -buildvcs=false -tags desktop,production -ldflags '-s -w -X github.com/maxb1906/socle/v2/buildinfo.Version={version} -H windowsgui' -o dist/windows-amd64/diapason.exe ./cmd/diapason && CGO_ENABLED=0 GOOS=windows GOARCH=arm64 go build -trimpath -buildvcs=false -tags desktop,production -ldflags '-s -w -X github.com/maxb1906/socle/v2/buildinfo.Version={version} -H windowsgui' -o dist/windows-arm64/diapason.exe ./cmd/diapason",
+   "contract": "2",
+   "files": {
+    "amd64": {
+     "dist/windows-amd64/diapason.exe": "diapason.exe"
+    },
+    "arm64": {
+     "dist/windows-arm64/diapason.exe": "diapason.exe"
+    }
+   }
+  },
+  {
+   "tool": "plumier",
+   "dir": "../../nouveaux/plumier",
+   "build": "CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -buildvcs=false -tags desktop,production -ldflags '-s -w -X github.com/maxb1906/socle/v2/buildinfo.Version={version} -H windowsgui' -o dist/windows-amd64/plumier.exe ./cmd/plumier && CGO_ENABLED=0 GOOS=windows GOARCH=arm64 go build -trimpath -buildvcs=false -tags desktop,production -ldflags '-s -w -X github.com/maxb1906/socle/v2/buildinfo.Version={version} -H windowsgui' -o dist/windows-arm64/plumier.exe ./cmd/plumier",
+   "contract": "2",
+   "files": {
+    "amd64": {
+     "dist/windows-amd64/plumier.exe": "plumier.exe"
+    },
+    "arm64": {
+     "dist/windows-arm64/plumier.exe": "plumier.exe"
+    }
+   }
+  },
+  {
+   "tool": "poincon",
+   "dir": "../../nouveaux/poincon",
+   "build": "CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -buildvcs=false -tags desktop,production -ldflags '-s -w -X github.com/maxb1906/socle/v2/buildinfo.Version={version} -H windowsgui' -o dist/windows-amd64/poincon.exe ./cmd/poincon && CGO_ENABLED=0 GOOS=windows GOARCH=arm64 go build -trimpath -buildvcs=false -tags desktop,production -ldflags '-s -w -X github.com/maxb1906/socle/v2/buildinfo.Version={version} -H windowsgui' -o dist/windows-arm64/poincon.exe ./cmd/poincon",
+   "contract": "2",
+   "files": {
+    "amd64": {
+     "dist/windows-amd64/poincon.exe": "poincon.exe"
+    },
+    "arm64": {
+     "dist/windows-arm64/poincon.exe": "poincon.exe"
+    }
+   }
+  },
+  {
+   "tool": "feuillet",
+   "dir": "../../feuillet",
+   "build": "make windows VERSION={version}",
+   "contract": "2",
+   "files": {
+    "amd64": {
+     "dist/windows-amd64/feuillet.exe": "feuillet.exe"
+    },
+    "arm64": {
+     "dist/windows-arm64/feuillet.exe": "feuillet.exe"
+    }
+   }
+  }
+ ]
+}

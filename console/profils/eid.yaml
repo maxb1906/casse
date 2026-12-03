@@ -1,0 +1,11 @@
+# Lecteur de carte eID et cartes à puce.
+id: eid
+order: 8
+label: {fr: "Carte d'identité (eID) et lecteur", nl: "Identiteitskaart (eID) en lezer", en: "ID card (eID) and reader"}
+description:
+  fr: "Poinçon : middleware eID, services, lecteurs, carte insérée (certificats, sans donnée personnelle ni PIN)."
+  nl: "Poinçon: eID-middleware, services, lezers, ingestoken kaart (certificaten, zonder persoonsgegevens of PIN)."
+  en: "Poinçon: eID middleware, services, readers, inserted card (certificates, no personal data or PIN)."
+duration: {min: 15, max: 60}
+steps:
+  - {tool: poincon, profile: bilan}

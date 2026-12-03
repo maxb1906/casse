@@ -1,0 +1,11 @@
+# Audio et visio : périphériques, caméra, confidentialité, Bluetooth, Teams/Zoom.
+id: audio-visio
+order: 6
+label: {fr: "Audio et visio (« on ne m'entend pas »)", nl: "Audio en videobellen („men hoort me niet”)", en: "Audio and video calls (\"nobody can hear me\")"}
+description:
+  fr: "Diapason : sorties et micros, périphérique par défaut, caméra, autorisations de confidentialité, casque Bluetooth, caches Teams/Zoom."
+  nl: "Diapason: uitgangen en microfoons, standaardapparaat, camera, privacyrechten, Bluetooth-headset, Teams/Zoom-caches."
+  en: "Diapason: outputs and microphones, default device, camera, privacy permissions, Bluetooth headset, Teams/Zoom caches."
+duration: {min: 15, max: 60}
+steps:
+  - {tool: diapason, profile: bilan}
