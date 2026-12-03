@@ -49,7 +49,9 @@ jobs:
           foreach ($t in "console/cmd/casse","presse/cmd/presse","trame/cmd/trame","mire/cmd/mire") {
             go build -tags desktop,production -o ("bin/" + (Split-Path $t -Leaf) + ".exe") ./$t
           }
-          foreach ($e in Get-ChildItem bin/*.exe) { & $e.FullName --version; if ($LASTEXITCODE -ne 0) { exit 1 } }
+          # La console (moteur commun) a une commande « version » ; les outils ont --version.
+          ./bin/casse.exe version; if ($LASTEXITCODE -ne 0) { exit 1 }
+          foreach ($e in Get-ChildItem bin/*.exe | Where-Object Name -ne 'casse.exe') { & $e.FullName --version; if ($LASTEXITCODE -ne 0) { exit 1 } }
           ./bin/mire.exe screens --json - | Out-Null
           if ($LASTEXITCODE -gt 2) { exit 1 }
           exit 0  # codes 1–2 attendus (constats) : pwsh renverrait sinon le dernier code de sortie
