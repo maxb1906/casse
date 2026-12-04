@@ -179,6 +179,34 @@
    }
   },
   {
+   "tool": "loquet",
+   "dir": "../../nouveaux/loquet",
+   "build": "CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -buildvcs=false -tags desktop,production -ldflags '-s -w -X github.com/maxb1906/socle/v2/buildinfo.Version={version} -H windowsgui' -o dist/windows-amd64/loquet.exe ./cmd/loquet && CGO_ENABLED=0 GOOS=windows GOARCH=arm64 go build -trimpath -buildvcs=false -tags desktop,production -ldflags '-s -w -X github.com/maxb1906/socle/v2/buildinfo.Version={version} -H windowsgui' -o dist/windows-arm64/loquet.exe ./cmd/loquet",
+   "contract": "2",
+   "files": {
+    "amd64": {
+     "dist/windows-amd64/loquet.exe": "loquet.exe"
+    },
+    "arm64": {
+     "dist/windows-arm64/loquet.exe": "loquet.exe"
+    }
+   }
+  },
+  {
+   "tool": "raccord",
+   "dir": "../../nouveaux/raccord",
+   "build": "CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -buildvcs=false -tags desktop,production -ldflags '-s -w -X github.com/maxb1906/socle/v2/buildinfo.Version={version} -H windowsgui' -o dist/windows-amd64/raccord.exe ./cmd/raccord && CGO_ENABLED=0 GOOS=windows GOARCH=arm64 go build -trimpath -buildvcs=false -tags desktop,production -ldflags '-s -w -X github.com/maxb1906/socle/v2/buildinfo.Version={version} -H windowsgui' -o dist/windows-arm64/raccord.exe ./cmd/raccord",
+   "contract": "2",
+   "files": {
+    "amd64": {
+     "dist/windows-amd64/raccord.exe": "raccord.exe"
+    },
+    "arm64": {
+     "dist/windows-arm64/raccord.exe": "raccord.exe"
+    }
+   }
+  },
+  {
    "tool": "feuillet",
    "dir": "../../feuillet",
    "build": "make windows VERSION={version}",

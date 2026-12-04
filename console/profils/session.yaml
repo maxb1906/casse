@@ -1,0 +1,12 @@
+# Connexion, session et accès aux partages.
+id: session
+order: 10
+label: {fr: "Connexion et session (« je n'arrive pas à me connecter »)", nl: "Aanmelden en sessie („ik kan niet aanmelden”)", en: "Sign-in and session (\"I can't sign in\")"}
+description:
+  fr: "Loquet (domaine, Entra, canal sécurisé, horloge, verrouillages, profil temporaire, Windows Hello) puis Raccord (lecteurs mappés et partages)."
+  nl: "Loquet (domein, Entra, beveiligd kanaal, klok, vergrendelingen, tijdelijk profiel, Windows Hello) en daarna Raccord (gekoppelde stations en shares)."
+  en: "Loquet (domain, Entra, secure channel, clock, lockouts, temporary profile, Windows Hello) then Raccord (mapped drives and shares)."
+duration: {min: 30, max: 120}
+steps:
+  - {tool: loquet, profile: bilan}
+  - {tool: raccord, profile: bilan}

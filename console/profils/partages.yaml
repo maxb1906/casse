@@ -1,0 +1,12 @@
+# Partages et lecteurs réseau.
+id: partages
+order: 11
+label: {fr: "Partages et lecteurs réseau", nl: "Netwerkshares en -stations", en: "Network shares and drives"}
+description:
+  fr: "Raccord (lecteurs mappés et chemins donnés : nom, port 445, SMB1, signature, invité, droits) puis Jalon (réseau)."
+  nl: "Raccord (gekoppelde stations en opgegeven paden: naam, poort 445, SMB1, ondertekening, gast, rechten) en daarna Jalon (netwerk)."
+  en: "Raccord (mapped drives and given paths: name, port 445, SMB1, signing, guest, permissions) then Jalon (network)."
+duration: {min: 60, max: 180}
+steps:
+  - {tool: raccord, profile: bilan}
+  - {tool: jalon, profile: rapide}
