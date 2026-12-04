@@ -14,7 +14,7 @@ import (
 func TestEdition(t *testing.T) {
 	ed := Edition("test")
 	want := map[string]bool{"bilan-poste-travail": true, "poste-lent": true, "reseau": true, "impression": true, "materiel": true,
-		"audio-visio": true, "bureautique": true, "eid": true}
+		"audio-visio": true, "bureautique": true, "eid": true, "windows-update": true}
 	files, _ := fs.Glob(ed.Profiles, "*.yaml")
 	if len(files) != len(want) {
 		t.Fatalf("profils : %v", files)
