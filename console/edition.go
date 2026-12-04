@@ -23,7 +23,7 @@ func Edition(version string) *edition.Edition {
 		Kind:     suite.T3("Dépannage", "Probleemoplossing", "Troubleshooting"),
 		Subtitle: suite.T3("Suite de dépannage — impression, périphériques, écrans, connectivité, trafic, matériel, lenteurs", "Suite voor probleemoplossing — afdrukken, randapparatuur, schermen, connectiviteit, verkeer, hardware, traagheid", "Troubleshooting suite — printing, peripherals, displays, connectivity, traffic, hardware, slowness"),
 		Accent:   "#2c5d8f",
-		Tools:    []string{"presse", "trame", "mire", "loupe", "jalon", "tamis", "rodage", "diapason", "plumier", "poincon", "ragreage", "loquet", "raccord"},
+		Tools:    []string{"presse", "trame", "mire", "loupe", "jalon", "tamis", "rodage", "diapason", "plumier", "poincon", "ragreage", "loquet", "raccord", "lucarne"},
 		Profiles: sub,
 		Remote:   false,
 		Launchers: []edition.Launcher{{

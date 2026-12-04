@@ -207,6 +207,20 @@
    }
   },
   {
+   "tool": "lucarne",
+   "dir": "../../nouveaux/lucarne",
+   "build": "CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -buildvcs=false -tags desktop,production -ldflags '-s -w -X github.com/maxb1906/socle/v2/buildinfo.Version={version} -H windowsgui' -o dist/windows-amd64/lucarne.exe ./cmd/lucarne && CGO_ENABLED=0 GOOS=windows GOARCH=arm64 go build -trimpath -buildvcs=false -tags desktop,production -ldflags '-s -w -X github.com/maxb1906/socle/v2/buildinfo.Version={version} -H windowsgui' -o dist/windows-arm64/lucarne.exe ./cmd/lucarne",
+   "contract": "2",
+   "files": {
+    "amd64": {
+     "dist/windows-amd64/lucarne.exe": "lucarne.exe"
+    },
+    "arm64": {
+     "dist/windows-arm64/lucarne.exe": "lucarne.exe"
+    }
+   }
+  },
+  {
    "tool": "feuillet",
    "dir": "../../feuillet",
    "build": "make windows VERSION={version}",
