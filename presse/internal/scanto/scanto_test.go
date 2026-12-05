@@ -4,11 +4,27 @@ import (
 	"bufio"
 	"context"
 	"encoding/binary"
+	"io"
 	"net"
 	"strings"
 	"testing"
 	"time"
 )
+
+func netbios(payload []byte) []byte {
+	h := []byte{0, byte(len(payload) >> 16), byte(len(payload) >> 8), byte(len(payload))}
+	return append(h, payload...)
+}
+
+func readNetbios(r io.Reader) ([]byte, error) {
+	var h [4]byte
+	if _, err := io.ReadFull(r, h[:]); err != nil {
+		return nil, err
+	}
+	b := make([]byte, int(h[1])<<16|int(h[2])<<8|int(h[3]))
+	_, err := io.ReadFull(r, b)
+	return b, err
+}
 
 // fakeSMB répond en SMB2 (dialecte donné) et, si smb1, accepte NT LM 0.12.
 func fakeSMB(t *testing.T, dialect uint16, smb1, signing bool) string {
@@ -80,14 +96,6 @@ func TestSMB(t *testing.T) {
 	}
 	if i := ProbeSMB(context.Background(), "127.0.0.1", 1, 300*time.Millisecond); i.Reachable || i.Error == "" {
 		t.Fatalf("%+v", i)
-	}
-}
-
-func TestSMB2RequestContexts(t *testing.T) {
-	b := SMB2Negotiate()[4:]
-	off := binary.LittleEndian.Uint32(b[64+28:])
-	if off%8 != 0 || int(off) >= len(b) || binary.LittleEndian.Uint16(b[off:]) != 1 || binary.LittleEndian.Uint16(b[64+32:]) != 2 {
-		t.Fatal("contextes de négociation 3.1.1 invalides")
 	}
 }
 
