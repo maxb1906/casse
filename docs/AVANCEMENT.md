@@ -251,3 +251,8 @@ Voir [`DECISIONS.md`](DECISIONS.md).
   module `github.com/maxb1906/casse`, outils à la racine, `shared/` → `pkg/`, docs dans `docs/` (AVANCEMENT, DECISIONS, RECETTE,
   DEPLOIEMENT, cadrage/), README, exe en minuscules livrés en `casse.exe` + `outils\`, console cherchant `outils\` puis à plat,
   archives reproductibles par `tools/pack` (`make release`). Branche par défaut `main`.
+- [casse] 2026-12-05 (lot pistes) : **Presse** — imprimantes d'étiquettes ZPL (~HS, ~HI) et EPL (UQ), sonde 9100 seulement si
+  l'imprimante est identifiée comme imprimante d'étiquettes ou sur `--label zpl|epl` ; étiquette de test ZPL/EPL sous garde-fou ;
+  `presse server-audit [\\serveur]` (v3/v4, ARM64/x86, publication AD, emplacement + contrôles du spouleur) ; coût par page dans
+  le relevé de parc (`presse-data/couts.yaml`, exemple docs/presse-couts.exemple.yaml). Recette P29–P34. Dymo/Brother QL USB :
+  état du spouleur seulement (pas d'interrogation 9100 connue).

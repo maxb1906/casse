@@ -9,10 +9,12 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"github.com/maxb1906/socle/v2/datadir"
 	"io/fs"
 	"net"
 	"os"
 	"os/user"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
@@ -532,7 +534,7 @@ func cmdFleet(c *app.Context, args []string) (*report.Report, error) {
 	if err != nil {
 		return nil, err
 	}
-	rows := fleet.Rows(c.L, res)
+	rows, tf, terr := fleetRows(c, res)
 	p := *out
 	if p == "" {
 		p = fleet.FileName(time.Now())
@@ -550,8 +552,38 @@ func cmdFleet(c *app.Context, args []string) (*report.Report, error) {
 	}
 	r := c.NewReport("presse.report.fleet")
 	r.Add(report.Finding{Code: "presse.fleet.written", Severity: report.SevOK, Title: c.T("presse.fleet.written", len(rows), p)})
+	costFindings(c, r, rows, tf, terr)
 	_ = r.SetData(rows)
 	return r, nil
+}
+
+// fleetRows construit le relevé avec le coût par page (barème
+// presse-data/couts.yaml, sinon barème générique).
+func fleetRows(c *app.Context, res []*diag.Result) ([]fleet.Row, fleet.Tariff, error) {
+	tf, err := fleet.LoadTariff(datadir.Resolve("presse", app.DataDir))
+	if err != nil {
+		tf = fleet.DefaultTariff()
+	}
+	return fleet.RowsWithCost(c.L, res, &tf), tf, err
+}
+
+// costFindings : barème illisible, ou imprimantes chiffrées au défaut.
+func costFindings(c *app.Context, r *report.Report, rows []fleet.Row, tf fleet.Tariff, terr error) {
+	if terr != nil {
+		r.Add(report.Finding{Code: "presse.cost.tariff", Severity: report.SevWarning, Title: c.T("presse.f.cost.tariff", terr.Error())})
+	}
+	var est []string
+	for _, row := range rows {
+		if row.Cost != nil && row.Cost.Basis != "tariff" {
+			est = append(est, row.IP)
+		}
+	}
+	if len(est) > 0 {
+		f := report.Finding{Code: "presse.cost.unknown", Severity: report.SevInfo, Title: c.T("presse.f.cost.unknown", len(est), strings.Join(est, ", ")),
+			Remediation: c.T("presse.f.cost.unknown.fix", filepath.Join(datadir.Resolve("presse", app.DataDir), fleet.TariffFile))}
+		r.Add(f)
+	}
+	r.AddLimit(c.T("presse.limit.cost", tf.Currency))
 }
 
 func cmdTestpage(c *app.Context, args []string) (*report.Report, error) {
@@ -764,7 +796,7 @@ func methods() map[string]app.Method {
 			if err != nil {
 				return nil, err
 			}
-			rows := fleet.Rows(c.L, res)
+			rows, _, _ := fleetRows(c, res)
 			if x.Path == "" && c.Host != nil {
 				x.Path, err = c.Host.SaveFile(c.T("presse.fleet.save"), fleet.FileName(time.Now()), []app.FileFilter{{Name: "CSV", Pattern: "*.csv"}})
 				if err != nil || x.Path == "" {

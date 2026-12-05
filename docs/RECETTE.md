@@ -74,6 +74,12 @@ Légende : ☐ à faire · ☑ validé (noter date, version de Windows, build Ca
 | P26 | Scan vers dossier vers un poste Windows 11 | « SMBv1 refusé », dialecte 3.1.1 ; avec la fonctionnalité SMB1 activée → « SMBv1 encore accepté » ; partages listés en local | ☐ |
 | P27 | Scan vers courriel (relais interne et smtp.office365.com:587) | STARTTLS, version TLS, certificat valide/invalide correctement détectés | ☐ |
 | P28 | Sécurité : imprimante avec `public` et web HTTP | Constats communauté par défaut, SNMPv1, HTTP sans redirection | ☐ |
+| P29 | Zebra réseau (ZD/ZT/GK en ZPL) : `presse probe <ip>` | Identifiée par SNMP → ~HS/~HI : modèle, firmware ; tête ouverte, plus d'étiquettes, ruban, pause détectés (provoquer chaque état) ; **aucune étiquette imprimée** par la sonde | ☐ |
+| P30 | Zebra sans SNMP : `presse probe <ip> --label zpl` | Même résultat ; sans `--label`, aucune requête ZPL envoyée | ☐ |
+| P31 | Imprimante EPL (LP/TLP 2844) : `--label epl` | Modèle et firmware lus par UQ, constat « EPL sans état » ; vérifier qu'UQ n'imprime pas d'étiquette de configuration (sinon le noter) | ☐ |
+| P32 | `presse testpage <ip> --language zpl` / `epl` | Récapitulatif + confirmation, étiquette ≈ 50 × 25 mm lisible avec code-barres « PRESSE-TEST » | ☐ |
+| P33 | `presse server-audit \\srv-print` (compte du domaine, lecture) | Files partagées, type v3/v4, publication AD, emplacement ; constats v3 + KB5005652, pilotes sans ARM64/x86 conformes à la gestion de l'impression | ☐ |
+| P34 | Relevé de parc avec `presse-data/couts.yaml` (exemple : docs/presse-couts.exemple.yaml) | Colonnes coût/page mono et couleur (virgule décimale en FR/NL), base « barème » ; sans fichier → « estimation générique » + constat ; capacités SNMP en pages utilisées | ☐ |
 
 ## Trame
 

@@ -32,10 +32,17 @@ type Row struct {
 	Lowest    string `json:"lowest"`
 	Alerts    string `json:"alerts"`
 	Reachable bool   `json:"reachable"`
+	CostMono  string `json:"cost_mono,omitempty"`
+	CostColor string `json:"cost_color,omitempty"`
+	CostBasis string `json:"cost_basis,omitempty"`
+	Cost      *Cost  `json:"cost,omitempty"`
 }
 
 // Rows construit les lignes à partir de sondes.
-func Rows(l i18n.Localizer, results []*diag.Result) []Row {
+func Rows(l i18n.Localizer, results []*diag.Result) []Row { return RowsWithCost(l, results, nil) }
+
+// RowsWithCost construit les lignes et, si un barème est donné, le coût par page.
+func RowsWithCost(l i18n.Localizer, results []*diag.Result, t *Tariff) []Row {
 	var out []Row
 	for _, r := range results {
 		vendor, model, serial := r.Identity()
@@ -78,6 +85,16 @@ func Rows(l i18n.Localizer, results []*diag.Result) []Row {
 				}
 			}
 			row.Alerts = strings.Join(al, " | ")
+			if t != nil {
+				if c, ok := PerPage(p, *t); ok {
+					row.Cost = &c
+					row.CostMono = Money(c.Mono, l.Lang)
+					if c.Color > 0 {
+						row.CostColor = Money(c.Color, l.Lang)
+					}
+					row.CostBasis = l.T("presse.cost.basis." + c.Basis)
+				}
+			}
 		} else if r.IPP != nil {
 			row.Status = r.IPP.State
 			var parts []string
@@ -106,7 +123,7 @@ func Rows(l i18n.Localizer, results []*diag.Result) []Row {
 
 // Header renvoie l'en-tête localisé.
 func Header(l i18n.Localizer) []string {
-	keys := []string{"date", "ip", "vendor", "model", "serial", "mac", "location", "status", "total", "mono", "color", "supplies", "lowest", "alerts"}
+	keys := []string{"date", "ip", "vendor", "model", "serial", "mac", "location", "status", "total", "mono", "color", "supplies", "lowest", "alerts", "cost_mono", "cost_color", "cost_basis"}
 	h := make([]string, len(keys))
 	for i, k := range keys {
 		h[i] = l.T("presse.fleet.col." + k)
@@ -127,7 +144,7 @@ func WriteCSV(w io.Writer, l i18n.Localizer, rows []Row) error {
 		return err
 	}
 	for _, r := range rows {
-		if err := cw.Write([]string{r.Date, r.IP, r.Vendor, r.Model, r.Serial, r.MAC, r.Location, r.Status, r.Total, r.Mono, r.Color, r.Supplies, r.Lowest, r.Alerts}); err != nil {
+		if err := cw.Write([]string{r.Date, r.IP, r.Vendor, r.Model, r.Serial, r.MAC, r.Location, r.Status, r.Total, r.Mono, r.Color, r.Supplies, r.Lowest, r.Alerts, r.CostMono, r.CostColor, r.CostBasis}); err != nil {
 			return err
 		}
 	}

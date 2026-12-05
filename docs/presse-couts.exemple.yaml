@@ -1,0 +1,29 @@
+# Barème des coûts de Presse — copier dans presse-data/couts.yaml (à côté de presse.exe).
+# Coût par page = prix du consommable ÷ rendement (pages à 5 % de couverture).
+# « motif » est une expression régulière (casse ignorée) cherchée dans la
+# description SNMP du consommable (ex. « Black Cartridge HP W2030X »).
+# Sans rendement, Presse prend la capacité annoncée en pages par l'imprimante,
+# sinon le rendement par défaut ci-dessous.
+devise: EUR
+
+# Valeurs par défaut pour les consommables sans référence.
+noir:
+  prix: 90
+  rendement: 3000
+couleur:          # par couleur (cyan, magenta, jaune)
+  prix: 100
+  rendement: 2300
+
+references:
+  - motif: "W2030X"          # HP 415X noir
+    prix: 165
+    rendement: 7500
+  - motif: "W203[123]X"      # HP 415X couleurs
+    prix: 205
+    rendement: 6000
+  - motif: "TK-?1170"        # Kyocera
+    prix: 95
+    rendement: 7200
+  - motif: "drum|tambour"    # éléments de maintenance : comptés seulement s'ils figurent ici
+    prix: 120
+    rendement: 50000
