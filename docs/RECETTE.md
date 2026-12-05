@@ -128,6 +128,13 @@ Matériel utile : écran 4K 144 Hz HDR (DP + HDMI), câble HDMI 1.4, adaptateur 
 | M8 | Écran via DisplayLink | Connecteur « DisplayLink » et constat associé | ☐ |
 | M9 | Écran derrière KVM/prolongateur à EDID générique | Constat « EDID générique » | ☐ |
 | M10 | TDR provoqué (`dxcap -forcetdr` ou outil TdrDelay) | Constat TDR avec version/date du pilote | ☐ |
+| M11 | Dock DisplayLink avec pilote | Constat version/date du pilote + limites ; pilote de plus de 2 ans → « pilote ancien » | ☐ |
+| M12 | Dock DisplayLink branché, pilote désinstallé | « Dock DisplayLink sans pilote » ; périphérique 17E9 listé dans « Docks et adaptateurs USB » | ☐ |
+| M13 | Portable USB4/Thunderbolt (dock TB4 ou non) | Constat « contrôleur USB4/Thunderbolt présent » (vérifier la détection USB4\ / THUNDERBOLT\ / service) | ☐ |
+| M14 | Vidéoprojecteur en HDMI, mode dupliqué (Win + P) | « Vidéoprojecteur détecté » (nom EDID, résolution native) et « affichage dupliqué non natif » ; en mode Étendre, plus de constat dupliqué | ☐ |
+| M15 | Projecteur/TV avec son HDMI, sortie audio absente (pilote Display Audio désactivé) | « annonce du son par HDMI mais aucune sortie » ; pilote réactivé → constat absent (vérifier la correspondance du nom EDID dans les propriétés MMDevices) | ☐ |
+| M16 | Salle : TV ≥ 40" en HDMI ; puis adaptateur Pulse-Eight USB-CEC branché | « HDMI-CEC non pilotable » puis « Pulse-Eight détecté » | ☐ |
+| M17 | `netsh wlan show drivers` en FR, NL, EN (poste sans Miracast, ex. VM) | Constat Miracast non pris en charge avec les bons pilotes en cause ; pas de constat sur un poste compatible | ☐ |
 | M11 | HDCP | Sortie HDMI/DP : « HDCP : oui » ou erreur OPM explicite ; vérifier qu'aucun plantage ne survient avec Intel, AMD, NVIDIA | ☐ |
 | M12 | Mires plein écran sur le 2e écran | La fenêtre se place sur l'écran choisi, plein écran exact (1 px = 1 px), navigation ← →, Échap | ☐ |
 | M13 | Mire « saut d'images » sur écran 144 Hz | Fréquence mesurée ≈ 144 Hz, aucun saut | ☐ |

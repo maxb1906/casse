@@ -256,3 +256,7 @@ Voir [`DECISIONS.md`](DECISIONS.md).
   `presse server-audit [\\serveur]` (v3/v4, ARM64/x86, publication AD, emplacement + contrôles du spouleur) ; coût par page dans
   le relevé de parc (`presse-data/couts.yaml`, exemple docs/presse-couts.exemple.yaml). Recette P29–P34. Dymo/Brother QL USB :
   état du spouleur seulement (pas d'interrogation 9100 connue).
+- [casse] 2026-12-05 (lot pistes) : **Mire** — docks et salles de réunion : pilote DisplayLink (version, date, ancien > 2 ans,
+  dock sans pilote), contrôleur USB4/Thunderbolt, vidéoprojecteur reconnu par l'EDID (nom, ou taille nulle + résolution
+  native de projecteur), mode dupliqué non natif, son HDMI annoncé sans sortie audio Windows, HDMI-CEC non pilotable
+  (Pulse-Eight 2548:1001/1002 détecté), Miracast (netsh FR/NL/EN/DE). Tests sur états factices ; recette M11–M17.

@@ -86,4 +86,5 @@ type State struct {
 	Events      []eventlog.Event  `json:"-"`
 	Errors      map[string]string `json:"errors,omitempty"`
 	Elevated    bool              `json:"elevated"`
+	Room        Room              `json:"room"` // docks, salles de réunion
 }

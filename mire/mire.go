@@ -46,6 +46,7 @@ func Tool() *app.Tool {
 func collect() *display.State {
 	s := display.Collect()
 	s.TDRs = display.CollectTDR(eventlog.New(), os.Getenv("SystemRoot"))
+	s.Room = display.CollectRoom()
 	return s
 }
 
@@ -169,6 +170,19 @@ func ScreensReport(c *app.Context) (*report.Report, *display.State) {
 	s := collect()
 	for _, f := range display.Analyze(c.L, s) {
 		r.Add(f)
+	}
+	for _, f := range display.RoomFindings(c.L, s, s.Room) {
+		r.Add(f)
+	}
+	if len(s.Room.USB) > 0 {
+		ut := report.Table{Columns: []string{"VID:PID", c.T("mire.s.device"), "Instance"}}
+		for _, d := range s.Room.USB {
+			ut.Rows = append(ut.Rows, []string{d.VID + ":" + d.PID, d.Name, d.InstanceID})
+		}
+		r.AddSection(report.Section{ID: "usb", Title: c.T("mire.s.usb"), Tables: []report.Table{ut}})
+	}
+	for _, e := range s.Room.RoomErrors {
+		r.AddLimit(e)
 	}
 	for _, m := range s.Monitors {
 		r.AddSection(monitorSection(*c, m))
