@@ -3,11 +3,12 @@ id: reseau
 order: 3
 label: {fr: "Réseau / « Internet ne marche pas »", nl: "Netwerk / „Internet werkt niet”", en: "Network / \"the Internet is down\""}
 description:
-  fr: "Jalon (passerelle, DNS, sites métier) puis Tamis : capture du trafic pendant 5 minutes et alertes."
-  nl: "Jalon (gateway, DNS, bedrijfssites) en daarna Tamis: verkeer 5 minuten vastleggen, met waarschuwingen."
-  en: "Jalon (gateway, DNS, business sites) then Tamis: 5-minute traffic capture and alerts."
-duration: {min: 360, max: 480}
+  fr: "Jalon : lien local (Wi-Fi, VPN, 802.1X) puis passerelle, DNS, sites métier ; enfin Tamis : capture du trafic pendant 5 minutes et alertes."
+  nl: "Jalon: lokale verbinding (wifi, VPN, 802.1X) en daarna gateway, DNS, bedrijfssites; tot slot Tamis: verkeer 5 minuten vastleggen, met waarschuwingen."
+  en: "Jalon: local link (Wi-Fi, VPN, 802.1X) then gateway, DNS, business sites; finally Tamis: 5-minute traffic capture and alerts."
+duration: {min: 375, max: 500}
 steps:
+  - {tool: jalon, profile: poste}
   - tool: jalon
     profile: rapide
     params: {cibles: ["https://www.microsoft.com"]}
