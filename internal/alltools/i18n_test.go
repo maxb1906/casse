@@ -3,6 +3,7 @@ package alltools
 import (
 	"io/fs"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -25,7 +26,7 @@ var (
 func TestFrontendKeys(t *testing.T) {
 	tools := []func() *app.Tool{presse.Tool, trame.Tool, mire.Tool}
 	msgs := map[string]map[string]string{}
-	for _, l := range []string{"fr", "nl", "en"} {
+	for _, l := range []string{"fr", "nl", "en", "de"} {
 		msgs[l] = i18n.Default.Messages(l)
 	}
 	missing := map[string]bool{}
@@ -96,5 +97,16 @@ func TestCatalogs(t *testing.T) {
 		if _, ok := i18n.Default.Messages("nl")[tool.TitleKey]; !ok {
 			t.Errorf("titre %s", tool.TitleKey)
 		}
+	}
+}
+
+// L'allemand est complet pour les trois outils : le socle l'active.
+func TestGerman(t *testing.T) {
+	_ = presse.Tool
+	if !slices.Contains(i18n.Default.Languages(), "de") {
+		t.Fatalf("langues = %v, allemand attendu", i18n.Default.Languages())
+	}
+	if got := i18n.Default.T("de", "presse.err.jammed"); got != "Papierstau" {
+		t.Errorf("presse.err.jammed (de) = %q", got)
 	}
 }
