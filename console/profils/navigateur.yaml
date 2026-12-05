@@ -1,11 +1,12 @@
 # Navigateur : extensions, proxy, certificats, puis réseau.
 id: navigateur
 order: 12
-label: {fr: "Navigateur (pages lentes, publicités, erreurs de certificat)", nl: "Browser (trage pagina's, advertenties, certificaatfouten)", en: "Browser (slow pages, ads, certificate errors)"}
+label: {fr: "Navigateur (pages lentes, publicités, erreurs de certificat)", nl: "Browser (trage pagina's, advertenties, certificaatfouten)", en: "Browser (slow pages, ads, certificate errors)", de: "Browser (langsame Seiten, Werbung, Zertifikatsfehler)"}
 description:
   fr: "Lucarne (versions, extensions douteuses, proxy, racines ajoutées, caches) puis Jalon (connectivité)."
   nl: "Lucarne (versies, verdachte extensies, proxy, toegevoegde rootcertificaten, caches) en daarna Jalon (connectiviteit)."
   en: "Lucarne (versions, suspicious extensions, proxy, added roots, caches) then Jalon (connectivity)."
+  de: "Lucarne (Versionen, verdächtige Erweiterungen, Proxy, hinzugefügte Stammzertifikate, Caches), dann Jalon (Konnektivität)."
 duration: {min: 60, max: 180}
 steps:
   - {tool: lucarne, profile: bilan}

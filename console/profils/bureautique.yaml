@@ -1,11 +1,12 @@
 # Office, Outlook, Teams et OneDrive, puis lenteurs du poste.
 id: bureautique
 order: 7
-label: {fr: "Office, Outlook et OneDrive", nl: "Office, Outlook en OneDrive", en: "Office, Outlook and OneDrive"}
+label: {fr: "Office, Outlook et OneDrive", nl: "Office, Outlook en OneDrive", en: "Office, Outlook and OneDrive", de: "Office, Outlook und OneDrive"}
 description:
   fr: "Plumier (Office, profils et fichiers Outlook, compléments, OneDrive avec balayage des noms) puis Loupe (lenteurs, plantages)."
   nl: "Plumier (Office, Outlook-profielen en -bestanden, invoegtoepassingen, OneDrive met naamscan) en daarna Loupe (traagheid, crashes)."
   en: "Plumier (Office, Outlook profiles and files, add-ins, OneDrive with name scan) then Loupe (slowness, crashes)."
+  de: "Plumier (Office, Outlook-Profile und -Dateien, Add-ins, OneDrive mit Namensprüfung), dann Loupe (Langsamkeit, Abstürze)."
 duration: {min: 120, max: 360}
 steps:
   - {tool: plumier, profile: complet}

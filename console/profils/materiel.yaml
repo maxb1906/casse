@@ -2,11 +2,12 @@
 # confirmation explicite (risque d'arrêt d'une machine de production).
 id: materiel
 order: 5
-label: {fr: "Matériel / stabilité", nl: "Hardware / stabiliteit", en: "Hardware / stability"}
+label: {fr: "Matériel / stabilité", nl: "Hardware / stabiliteit", en: "Hardware / stability", de: "Hardware / Stabilität"}
 description:
   fr: "Rodage : inventaire puis test de stabilité sous charge (10 min par défaut). Machine locale uniquement, confirmation explicite."
   nl: "Rodage: inventaris en daarna stabiliteitstest onder belasting (standaard 10 min). Alleen de lokale machine, uitdrukkelijke bevestiging."
   en: "Rodage: inventory then stability test under load (10 min by default). Local machine only, explicit confirmation."
+  de: "Rodage: Inventar, dann Stabilitätstest unter Last (standardmäßig 10 min). Nur lokaler Rechner, ausdrückliche Bestätigung."
 duration: {min: 660, max: 720}
 local_only: true
 confirm: true

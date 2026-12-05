@@ -1,11 +1,12 @@
 # Windows Update et intégrité (lecture seule ; les réparations se lancent depuis Ragréage).
 id: windows-update
 order: 9
-label: {fr: "Windows Update bloqué", nl: "Windows Update vastgelopen", en: "Windows Update stuck"}
+label: {fr: "Windows Update bloqué", nl: "Windows Update vastgelopen", en: "Windows Update stuck", de: "Windows Update hängt"}
 description:
   fr: "Ragréage : services, stratégies, échecs et codes d'erreur, redémarrage en attente, espace disque, CBS/SFC et santé du magasin de composants (DISM)."
   nl: "Ragréage: services, beleid, fouten en foutcodes, wachtende herstart, schijfruimte, CBS/SFC en gezondheid van het onderdelenarchief (DISM)."
   en: "Ragréage: services, policies, failures and error codes, pending restart, disk space, CBS/SFC and component store health (DISM)."
+  de: "Ragréage: Dienste, Richtlinien, Fehlschläge und Fehlercodes, ausstehender Neustart, Speicherplatz, Zustand von CBS/SFC und Komponentenspeicher (DISM)."
 duration: {min: 60, max: 300}
 steps:
   - {tool: ragreage, profile: sante}
