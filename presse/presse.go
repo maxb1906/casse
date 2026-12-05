@@ -44,11 +44,12 @@ func Tool() *app.Tool {
 		ID: "presse", Suite: "casse", TitleKey: "presse.title", Assets: fe, Width: 1240, Height: 820,
 		Commands: []app.Command{
 			{Name: "local", Summary: "presse.cmd.local", Usage: "[--no-probe]", Run: cmdLocal},
-			{Name: "probe", Summary: "presse.cmd.probe", Usage: "<ip|nom|ipp://…> [--community c1,c2] [--snmp-version 1|2c|3] [--v3-user u --v3-auth SHA256 --v3-auth-pass p --v3-priv AES --v3-priv-pass p] [--check-defaults] [--no-pjl]", Run: cmdProbe},
+			{Name: "probe", Summary: "presse.cmd.probe", Usage: "<ip|nom|ipp://…> [--community c1,c2] [--snmp-version 1|2c|3] [--v3-user u --v3-auth SHA256 --v3-auth-pass p --v3-priv AES --v3-priv-pass p] [--check-defaults] [--no-pjl] [--label auto|zpl|epl|off]", Run: cmdProbe},
 			{Name: "scan", Summary: "presse.cmd.scan", Usage: "<plage> [--discreet] [--no-mdns] [--no-wsd] [--community c]", Run: cmdScan},
 			{Name: "fleet", Summary: "presse.cmd.fleet", Usage: "<plage|ip,ip…> -o releve.csv [--community c]", Run: cmdFleet},
-			{Name: "testpage", Summary: "presse.cmd.testpage", Usage: "<ip> [--language auto|ps|pclxl|pcl5|text] [--via 9100|ipp|lpd] [--queue lp] [--preview]", Run: cmdTestpage},
+			{Name: "testpage", Summary: "presse.cmd.testpage", Usage: "<ip> [--language auto|ps|pclxl|pcl5|text|zpl|epl] [--via 9100|ipp|lpd] [--queue lp] [--preview]", Run: cmdTestpage},
 			{Name: "spooler", Summary: "presse.cmd.spooler", Usage: `[--server \\serveur]`, Run: cmdSpooler},
+			{Name: "server-audit", Summary: "presse.cmd.serveraudit", Usage: `[\\serveur]`, Run: cmdServerAudit},
 			{Name: "repair", Summary: "presse.cmd.repair", Usage: "purge|restart|isolation|enable-log|cancel-job <file> <id>|delete-queue <file>|delete-port <port>", Run: cmdRepair},
 			{Name: "scanto", Summary: "presse.cmd.scanto", Usage: "smb <serveur> | smtp <relais> [--port 25|587|465]", Run: cmdScanTo},
 		},
@@ -69,6 +70,7 @@ type snmpArgs struct {
 	PrivPass      string `json:"v3_priv_pass"`
 	CheckDefaults bool   `json:"check_defaults"`
 	NoPJL         bool   `json:"no_pjl"`
+	Label         string `json:"label,omitempty"` // auto, zpl, epl, off
 	TimeoutMS     int    `json:"timeout_ms"`
 	// Ports non standard (banc de test, imprimantes derrière NAT).
 	SNMPPort, IPPPort, RawPort int
@@ -84,6 +86,7 @@ func (a *snmpArgs) bind(f *flag.FlagSet) {
 	f.StringVar(&a.PrivPass, "v3-priv-pass", "", "")
 	f.BoolVar(&a.CheckDefaults, "check-defaults", false, "")
 	f.BoolVar(&a.NoPJL, "no-pjl", false, "")
+	f.StringVar(&a.Label, "label", "auto", "")
 	f.IntVar(&a.TimeoutMS, "timeout", 2000, "")
 	f.IntVar(&a.SNMPPort, "snmp-port", 0, "")
 	f.IntVar(&a.IPPPort, "ipp-port", 0, "")
@@ -120,6 +123,7 @@ func (a snmpArgs) options() diag.Options {
 	o.SNMP = a.configs()
 	o.CheckDefault = a.CheckDefaults
 	o.SkipPJL = a.NoPJL
+	o.Label = a.Label
 	o.SNMPPort, o.IPPPort, o.RawPort = a.SNMPPort, a.IPPPort, a.RawPort
 	if a.TimeoutMS > 0 {
 		o.Timeout = time.Duration(a.TimeoutMS) * time.Millisecond
@@ -594,6 +598,33 @@ func cmdSpooler(c *app.Context, args []string) (*report.Report, error) {
 	return r, nil
 }
 
+func cmdServerAudit(c *app.Context, args []string) (*report.Report, error) {
+	pos, err := app.ParseFlags(flag.NewFlagSet("server-audit", flag.ContinueOnError), args)
+	if err != nil {
+		return nil, err
+	}
+	if len(pos) > 1 {
+		return nil, app.Usagef(`server-audit [\\serveur]`)
+	}
+	server := ""
+	if len(pos) == 1 {
+		server = pos[0]
+	}
+	return serverAuditReport(c, server), nil
+}
+
+// serverAuditReport : contrôles du spouleur + contrôles propres au serveur
+// d'impression + tableau des files partagées. Lecture seule.
+func serverAuditReport(c *app.Context, server string) *report.Report {
+	r, snap := spoolerReport(c, server)
+	r.Title = c.T("presse.report.serveraudit")
+	for _, f := range spooler.ServerAudit(c.L, snap) {
+		r.Add(f)
+	}
+	r.AddSection(sharedSection(c.L, snap))
+	return r
+}
+
 func cmdRepair(c *app.Context, args []string) (*report.Report, error) {
 	if len(args) == 0 {
 		return nil, app.Usagef("action de réparation manquante")
@@ -775,6 +806,17 @@ func methods() map[string]app.Method {
 			r, snap := spoolerReport(c, strings.TrimSpace(x.Server))
 			c.FinishReport(r)
 			return map[string]any{"report": r, "snapshot": snap}, nil
+		},
+		"server-audit": func(c *app.Context, a json.RawMessage) (any, error) {
+			var x struct {
+				Server string `json:"server"`
+			}
+			if err := app.Decode(a, &x); err != nil {
+				return nil, err
+			}
+			r := serverAuditReport(c, strings.TrimSpace(x.Server))
+			c.FinishReport(r)
+			return map[string]any{"report": r}, nil
 		},
 		"repair": func(c *app.Context, a json.RawMessage) (any, error) {
 			var x struct {

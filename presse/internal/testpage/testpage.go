@@ -6,6 +6,7 @@ package testpage
 
 import (
 	"fmt"
+	"github.com/maxb1906/casse/presse/internal/label"
 	"strings"
 	"time"
 )
@@ -19,6 +20,9 @@ const (
 	PCLXL Language = "pclxl"
 	PS    Language = "ps"
 	Text  Language = "text"
+	// Étiquettes : jamais choisies automatiquement (--language zpl|epl).
+	ZPL Language = "zpl"
+	EPL Language = "epl"
 )
 
 // Languages liste les langages dans l'ordre de préférence.
@@ -26,7 +30,8 @@ var Languages = []Language{PS, PCLXL, PCL5, Text}
 
 // MimeType renvoie le type MIME IPP.
 func (l Language) MimeType() string {
-	return map[Language]string{PCL5: "application/vnd.hp-PCL", PCLXL: "application/vnd.hp-PCLXL", PS: "application/postscript", Text: "text/plain"}[l]
+	return map[Language]string{PCL5: "application/vnd.hp-PCL", PCLXL: "application/vnd.hp-PCLXL", PS: "application/postscript", Text: "text/plain",
+		ZPL: "application/octet-stream", EPL: "application/octet-stream"}[l]
 }
 
 // PJLName renvoie le nom PJL (ENTER LANGUAGE).
@@ -96,6 +101,9 @@ func Generate(lang Language, in Info, withPJL bool) ([]byte, error) {
 		body = postscript(in)
 	case Text:
 		body = text(in)
+	case ZPL, EPL:
+		// Étiquette ≈ 50 × 25 mm, sans PJL (non compris par les imprimantes d'étiquettes).
+		return label.TestLabel(string(lang), in.Title, ascii(in.Host+" "+in.SourceIP+" "+in.Time.Format("2006-01-02 15:04")))
 	default:
 		return nil, fmt.Errorf("langage inconnu : %s", lang)
 	}

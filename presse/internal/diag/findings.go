@@ -159,6 +159,7 @@ func Findings(l i18n.Localizer, r *Result) []report.Finding {
 			add("presse.pjl.status."+st.Class, sev, "pjl", ev("code", strconv.Itoa(st.Code), "display", st.Display), "presse.f.pjl.status", st.Code, st.Display)
 		}
 	}
+	labelFindings(r, add)
 	out = append(out, crossCheck(l, r)...)
 	out = append(out, SecurityFindings(l, r)...)
 	return out
@@ -406,4 +407,39 @@ func alertCodeText(l i18n.Localizer, name string) string {
 		return t
 	}
 	return name
+}
+
+// labelFindings : état des imprimantes d'étiquettes (ZPL ~HS, EPL UQ).
+func labelFindings(r *Result, add func(string, report.Severity, string, map[string]string, string, ...any) *report.Finding) {
+	if r.LabelError != "" {
+		add("presse.label.noanswer", report.SevInfo, "label", ev("error", r.LabelError), "presse.f.label.noanswer")
+		return
+	}
+	st := r.Label
+	if st == nil {
+		return
+	}
+	src := st.Language
+	e := ev("model", st.Model, "firmware", st.Firmware, "raw", st.Raw)
+	add("presse.label.identity", report.SevInfo, src, e, "presse.f.label.identity", strings.ToUpper(st.Language), st.Model, st.Firmware)
+	if st.Language != "zpl" {
+		add("presse.label.nostatus", report.SevInfo, src, nil, "presse.f.label.nostatus")
+		return
+	}
+	ok := true
+	check := func(cond bool, code string, sev report.Severity) {
+		if cond {
+			ok = false
+			add(code, sev, src, e, "presse.f."+strings.TrimPrefix(code, "presse."))
+		}
+	}
+	check(st.PaperOut, "presse.label.paper", report.SevProblem)
+	check(st.RibbonOut, "presse.label.ribbon", report.SevProblem)
+	check(st.HeadUp, "presse.label.head", report.SevProblem)
+	check(st.HeadTooHot, "presse.label.hot", report.SevWarning)
+	check(st.Paused, "presse.label.paused", report.SevWarning)
+	check(st.BufferFull, "presse.label.buffer", report.SevWarning)
+	if ok {
+		add("presse.label.ready", report.SevOK, src, e, "presse.f.label.ready")
+	}
 }

@@ -128,3 +128,20 @@ func TestSendTo9100(t *testing.T) {
 		t.Fatal("flux non reçu intact par l'écouteur 9100")
 	}
 }
+
+func TestLabelLanguages(t *testing.T) {
+	in := Info{Host: "PC-01", SourceIP: "10.0.0.5", Title: "Presse"}
+	z, err := Generate(ZPL, in, true)
+	if err != nil || !strings.HasPrefix(string(z), "^XA") || strings.Contains(string(z), "@PJL") || !strings.Contains(string(z), "PC-01") {
+		t.Fatalf("%q %v", z, err)
+	}
+	e, err := Generate(EPL, in, true)
+	if err != nil || !strings.Contains(string(e), "P1") {
+		t.Fatalf("%q %v", e, err)
+	}
+	for _, l := range Languages {
+		if l == ZPL || l == EPL {
+			t.Fatal("langage d'étiquette dans le choix automatique")
+		}
+	}
+}

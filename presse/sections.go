@@ -178,3 +178,22 @@ func discoverSection(l i18n.Localizer, devs []discover.Device) report.Section {
 	}
 	return report.Section{ID: "discovery", Title: l.T("presse.s.discovery", len(devs)), Tables: []report.Table{t}}
 }
+
+// sharedSection : files partagées d'un serveur d'impression.
+func sharedSection(l i18n.Localizer, s *spooler.Snapshot) report.Section {
+	ver := map[string]uint32{}
+	for _, d := range s.Drivers {
+		if d.Environment == "Windows x64" || ver[strings.ToLower(d.Name)] == 0 {
+			ver[strings.ToLower(d.Name)] = d.Version
+		}
+	}
+	t := report.Table{Columns: []string{l.T("presse.s.queue"), l.T("presse.s.share"), l.T("presse.s.driver"), "Type", l.T("presse.s.published"), l.T("presse.s.location"), l.T("presse.s.port")}}
+	for _, q := range s.Queues {
+		if !q.Shared || q.Network {
+			continue
+		}
+		pub := map[bool]string{true: l.T("app.yes"), false: l.T("app.no")}[q.Attributes&spooler.AttrPublished != 0]
+		t.Rows = append(t.Rows, []string{q.Name, q.ShareName, q.Driver, "v" + strconv.Itoa(int(ver[strings.ToLower(q.Driver)])), pub, q.Location, q.Port})
+	}
+	return report.Section{ID: "shared", Title: l.T("presse.s.sharedqueues"), Tables: []report.Table{t}}
+}

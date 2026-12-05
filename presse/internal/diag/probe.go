@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/maxb1906/casse/presse/internal/ipp"
+	"github.com/maxb1906/casse/presse/internal/label"
 	"github.com/maxb1906/casse/presse/internal/mib"
 	"github.com/maxb1906/casse/presse/internal/pjl"
 	"github.com/maxb1906/socle/v2/discovery"
@@ -21,13 +22,17 @@ import (
 
 // Options règle une sonde.
 type Options struct {
-	SNMP         []discovery.SNMPConfig // essayées dans l'ordre (configurées explicitement)
-	Timeout      time.Duration
-	Ports        []int
-	IPPPath      string // chemin IPP (défaut /ipp/print, puis /ipp, /)
-	SkipPJL      bool   // le PJL sur 9100 peut réveiller certaines imprimantes : désactivable
-	CheckV1      bool   // tester si SNMPv1 est actif (sécurité)
-	CheckDefault bool   // tester explicitement les communautés par défaut public/private
+	SNMP    []discovery.SNMPConfig // essayées dans l'ordre (configurées explicitement)
+	Timeout time.Duration
+	Ports   []int
+	IPPPath string // chemin IPP (défaut /ipp/print, puis /ipp, /)
+	SkipPJL bool   // le PJL sur 9100 peut réveiller certaines imprimantes : désactivable
+	// Label : interrogation des imprimantes d'étiquettes sur 9100 — "auto"
+	// (seulement si l'imprimante est identifiée comme telle), "zpl", "epl"
+	// (forcé par l'opérateur) ou "off".
+	Label        string
+	CheckV1      bool // tester si SNMPv1 est actif (sécurité)
+	CheckDefault bool // tester explicitement les communautés par défaut public/private
 	// Ports TCP utilisés en test (banc) : surcharge des ports standard.
 	SNMPPort, IPPPort, RawPort int
 }
@@ -71,6 +76,8 @@ type Result struct {
 	IPPError   string              `json:"ipp_error,omitempty"`
 	PJL        *PJLInfo            `json:"pjl,omitempty"`
 	PJLError   string              `json:"pjl_error,omitempty"`
+	Label      *label.Status       `json:"label,omitempty"`
+	LabelError string              `json:"label_error,omitempty"`
 	Web        *HTTPInfo           `json:"web,omitempty"`
 	ARP        *discovery.ARPEntry `json:"arp,omitempty"`
 }
@@ -154,8 +161,17 @@ func Probe(ctx context.Context, target string, o Options) *Result {
 	if r.Has(631) || r.Has(443) {
 		probeIPP(ctx, r, o)
 	}
-	if r.Has(9100) && !o.SkipPJL {
+	lang := labelLanguage(r, o.Label)
+	if r.Has(9100) && !o.SkipPJL && lang == "" && !r.isLabel() {
 		probePJL(ctx, r, o)
+	}
+	if r.Has(9100) && lang != "" {
+		st, err := label.Query(ctx, net.JoinHostPort(r.Target, strconv.Itoa(port(9100, o.RawPort))), lang, o.Timeout)
+		if err != nil {
+			r.LabelError = err.Error()
+		} else {
+			r.Label = &st
+		}
 	}
 	if r.Has(80) || r.Has(443) {
 		r.Web = probeWeb(ctx, target, o.Timeout, r.Has(80), r.Has(443))
@@ -266,6 +282,34 @@ func probeIPP(ctx context.Context, r *Result, o Options) {
 	if lastErr != nil {
 		r.IPPError = lastErr.Error()
 	}
+}
+
+// identityNames : noms annoncés par l'imprimante (SNMP, IPP).
+func (r *Result) identityNames() []string {
+	var names []string
+	if r.SNMP != nil {
+		names = append(names, r.SNMP.Model, r.SNMP.Vendor, r.SNMP.SysDescr)
+	}
+	if r.IPP != nil {
+		names = append(names, r.IPP.MakeModel)
+	}
+	return names
+}
+
+// isLabel : imprimante d'étiquettes identifiée par SNMP ou IPP.
+func (r *Result) isLabel() bool { return label.Looks(r.identityNames()...) }
+
+// labelLanguage choisit le langage d'interrogation 9100 des étiquettes : forcé
+// par l'opérateur, sinon déduit de l'identité (jamais à l'aveugle : une
+// imprimante qui ne parle pas ZPL imprimerait la requête).
+func labelLanguage(r *Result, mode string) string {
+	switch mode {
+	case "zpl", "epl":
+		return mode
+	case "off":
+		return ""
+	}
+	return label.Language(r.identityNames()...)
 }
 
 func probePJL(ctx context.Context, r *Result, o Options) {

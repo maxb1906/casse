@@ -105,19 +105,21 @@
     const snmp = snmpFields();
     const defaults = el("input", { type: "checkbox" });
     const nopjl = el("input", { type: "checkbox" });
+    const lbl = el("select", { class: "cx-in" }, ["auto", "zpl", "epl", "off"].map((v) => el("option", { value: v }, t("presse.ui.label." + v))));
     const out = el("div");
-    const lang = el("select", { class: "cx-in" }, ["auto", "ps", "pclxl", "pcl5", "text"].map((v) => el("option", { value: v }, v === "auto" ? t("presse.ui.auto") : v.toUpperCase())));
+    const lang = el("select", { class: "cx-in" }, ["auto", "ps", "pclxl", "pcl5", "text", "zpl", "epl"].map((v) => el("option", { value: v }, v === "auto" ? t("presse.ui.auto") : v === "zpl" || v === "epl" ? t("presse.lang." + v) : v.toUpperCase())));
     const via = el("select", { class: "cx-in" }, [["9100", "RAW 9100"], ["ipp", "IPP"], ["lpd", "LPD"]].map(([v, l]) => el("option", { value: v }, l)));
     const queue = el("input", { class: "cx-in", value: "lp", size: 8 });
     const go = () => {
       state.target = target.value.trim();
-      return run(out, C.call("probe", Object.assign({ target: state.target, check_defaults: defaults.checked, no_pjl: nopjl.checked }, snmp.value())), (r) => C.reportView(out, r));
+      return run(out, C.call("probe", Object.assign({ target: state.target, check_defaults: defaults.checked, no_pjl: nopjl.checked, label: lbl.value }, snmp.value())), (r) => C.reportView(out, r));
     };
     target.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
     sec.append(el("div", { class: "cx-panel" }, el("h2", null, t("presse.ui.printer.title")),
       el("div", { class: "cx-row" }, target, el("button", { class: "cx-btn pri", onclick: go }, t("app.run"))),
       el("details", null, el("summary", { class: "cx-mut" }, t("presse.ui.options")), snmp.node,
-        el("div", { class: "cx-row" }, el("label", null, defaults, " ", t("presse.ui.checkdefaults")), el("label", null, nopjl, " ", t("presse.ui.nopjl"))))),
+        el("div", { class: "cx-row" }, el("label", null, defaults, " ", t("presse.ui.checkdefaults")), el("label", null, nopjl, " ", t("presse.ui.nopjl")),
+          el("label", { class: "cx-lbl" }, t("presse.ui.label"), lbl)))),
       el("div", { class: "cx-panel" }, el("h2", null, t("presse.testpage.plan")), el("p", { class: "cx-mut" }, t("presse.ui.testpage.help")),
         el("div", { class: "cx-row" }, el("label", { class: "cx-lbl" }, t("presse.ui.language"), lang), el("label", { class: "cx-lbl" }, t("presse.ui.via"), via),
           el("label", { class: "cx-lbl" }, t("presse.ui.lpdqueue"), queue),
@@ -169,7 +171,8 @@
     const out = el("div");
     const go = () => run(out, C.call("spooler", { server: server.value.trim() }), (r) => C.reportView(out, r.report));
     sec.append(el("div", { class: "cx-panel" }, el("h2", null, t("presse.ui.server.title")), el("p", { class: "cx-mut" }, t("presse.ui.server.help")),
-      el("div", { class: "cx-row" }, server, el("button", { class: "cx-btn pri", onclick: go }, t("app.run")))), out);
+      el("div", { class: "cx-row" }, server, el("button", { class: "cx-btn pri", onclick: go }, t("app.run")),
+        el("button", { class: "cx-btn", onclick: () => run(out, C.call("server-audit", { server: server.value.trim() }), (r) => C.reportView(out, r.report)) }, t("presse.ui.serveraudit")))), out);
   }
 
   /* ---------- Scan vers ---------- */
