@@ -4,7 +4,7 @@ go 1.27.4
 
 require (
 	github.com/maxb1906/releve v1.1.0
-	github.com/maxb1906/socle/v2 v2.0.0
+	github.com/maxb1906/socle/v2 v2.1.0
 	github.com/tc-hib/winres v0.3.1
 	golang.org/x/sys v0.50.0
 	gopkg.in/yaml.v3 v3.0.1
@@ -48,5 +48,3 @@ require (
 	golang.org/x/term v0.48.0 // indirect
 	golang.org/x/text v0.44.0 // indirect
 )
-
-replace github.com/maxb1906/socle/v2 => ../socle
